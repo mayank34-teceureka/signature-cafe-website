@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, DM_Sans, JetBrains_Mono } from "next/font/google";
-import "./globals.css";
+import { Cormorant_Garamond, DM_Sans } from "next/font/google";
 import { createSiteMetadata } from "@/lib/seo/metadata";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Preloader } from "@/components/motion/Preloader";
@@ -10,7 +9,9 @@ import { ReserveProvider } from "@/components/integrations/ReserveProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { StickyMobileBar } from "@/components/layout/StickyMobileBar";
+import "./globals.css";
 
+// Strict 2-family typography system: Cormorant Garamond (serif display) + DM Sans (body/labels)
 const cormorantGaramond = Cormorant_Garamond({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600"],
@@ -26,20 +27,13 @@ const dmSans = DM_Sans({
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono",
-  display: "swap",
-});
-
 export const metadata: Metadata = createSiteMetadata();
 
 export const viewport: Viewport = {
   themeColor: "#061222",
-  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -50,10 +44,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${cormorantGaramond.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
+      className={`${cormorantGaramond.variable} ${dmSans.variable}`}
       suppressHydrationWarning
     >
-      <body className="bg-night-deep text-cream font-sans antialiased overflow-x-clip">
+      <body className="bg-[#061222] text-[#F3EDE2] font-sans antialiased overflow-x-clip">
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
@@ -64,7 +58,7 @@ export default function RootLayout({
             <AmbientLighting />
             <CustomCursor />
             <Header />
-            <main id="main-content" className="relative z-10 min-h-screen bg-[#F4EBD9]">
+            <main id="main-content" className="relative z-10 min-h-screen bg-[#F3EDE2]">
               {children}
             </main>
             <Footer />

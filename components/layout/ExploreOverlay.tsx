@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { SITE } from "@/content/site";
 import { useReserve } from "@/components/integrations/ReserveProvider";
 import { trackEvent } from "@/lib/analytics";
-import { BracketLink } from "@/components/ui/BracketLink";
+import { CableLink } from "@/components/ui/CableLink";
 import { SignatureWordmark } from "@/components/ui/SignatureWordmark";
 
 export interface ExploreOverlayProps {
@@ -14,71 +15,48 @@ export interface ExploreOverlayProps {
   triggerRef?: React.RefObject<HTMLElement | null>;
 }
 
+const PRIMARY_LINKS = [
+  { label: "Home", href: "/", preview: "/images/hero-poster.png", alt: "Signature Cafe rooftop at dusk overlooking the Signature Bridge" },
+  { label: "Order / Menu", href: "/menu", preview: "/images/chapter-kitchen.png", alt: "Shared spread of kothey momos, sushi, butter tea and cold coffee" },
+  { label: "Rooftop", href: "/the-rooftop", preview: "/images/chapter-rooftop.png", alt: "Open rooftop terrace above the Yamuna at golden hour" },
+  { label: "Kitchen", href: "/the-kitchen", preview: "/images/dish-kothey-momos.png", alt: "Pan-seared Tibetan kothey momos with chili chutney" },
+  { label: "Tonight", href: "/tonight", preview: "/images/chapter-tonight.png", alt: "Deep blue velvet booths under warm evening pendant lights" },
+  { label: "Gallery", href: "/gallery", preview: "/images/gallery-blue-booths.png", alt: "Blue booths and marble tables inside Signature Cafe" },
+  { label: "Visit", href: "/visit", preview: "/images/conversion-night.png", alt: "Night view of the illuminated Signature Bridge" },
+] as const;
+
 /**
- * Noren Guide §2 — Full-viewport dark curtain navigation overlay.
- * - Drops from top: translateY(-100%) -> 0, ~1.0s, power3.inOut.
- * - Zero imagery, zero icons, zero large type.
- * - Two loose centred mono uppercase groups (~55px rhythm, larger gap between groups):
- *     Group 1 (pages):   Home, The Rooftop, Menu, Gallery, Visit
- *     Group 2 (actions): Reserve, Call, WhatsApp, Instagram
- * - Corners: real logo top-left, [ Close ] top-right, address bottom-left, hours bottom-right.
+ * Full-screen Editorial Menu Overlay:
+ * - Large calm serif navigation links on left
+ * - Order, Call, and WhatsApp neatly housed here (uncluttering header!)
+ * - On desktop, hovering any link smoothly previews its photograph on the right
  */
-export function ExploreOverlay({
-  isOpen,
-  onClose,
-  triggerRef,
-}: ExploreOverlayProps) {
+export function ExploreOverlay({ isOpen, onClose, triggerRef }: ExploreOverlayProps) {
   const { openReserve } = useReserve();
+  const [activeIdx, setActiveIdx] = useState(0);
   const panelRef = useRef<HTMLDivElement>(null);
-  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
-
-    const prevOverflow = document.body.style.overflow;
+    const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const t = window.setTimeout(() => closeBtnRef.current?.focus(), 120);
+    const t = window.setTimeout(() => closeRef.current?.focus(), 100);
 
-    const onKeyDown = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
         onClose();
-        return;
-      }
-      if (e.key === "Tab" && panelRef.current) {
-        const focusables = panelRef.current.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        );
-        if (!focusables.length) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
       }
     };
-
-    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKey);
     return () => {
       window.clearTimeout(t);
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
       triggerRef?.current?.focus();
     };
   }, [isOpen, onClose, triggerRef]);
-
-  const pageLinks = [
-    { label: "Home", href: "/" },
-    { label: "The Rooftop", href: "/the-rooftop" },
-    { label: "The Kitchen", href: "/the-kitchen" },
-    { label: "Tonight", href: "/tonight" },
-    { label: "Gallery", href: "/gallery" },
-    { label: "Visit", href: "/visit" },
-  ];
 
   const handleAction = (kind: "reserve" | "call" | "whatsapp") => {
     onClose();
@@ -92,7 +70,7 @@ export function ExploreOverlay({
       window.open(SITE.whatsappHref, "_blank", "noopener,noreferrer");
       return;
     }
-    openReserve(`explore_overlay_${kind}`);
+    openReserve(`menu_${kind}`);
   };
 
   return (
@@ -101,109 +79,107 @@ export function ExploreOverlay({
       ref={panelRef}
       role="dialog"
       aria-modal="true"
-      aria-label="Site navigation"
+      aria-label="Full-screen menu"
       aria-hidden={!isOpen}
       className={[
-        "fixed inset-0 z-[70] flex flex-col justify-between bg-[#013668] px-4 py-5 text-[#F4EBD9] md:px-5 md:py-5",
-        "transition-[transform,visibility] duration-[950ms] ease-[cubic-bezier(0.76,0,0.24,1)] will-change-transform",
-        isOpen
-          ? "translate-y-0 visible pointer-events-auto"
-          : "-translate-y-full invisible pointer-events-none",
+        "fixed inset-0 z-[75] flex flex-col justify-between bg-[#061222] px-4 py-5 text-[#F3EDE2] md:px-6 md:py-5",
+        "transition-[transform,visibility] duration-[850ms] ease-[cubic-bezier(0.76,0,0.24,1)]",
+        isOpen ? "visible translate-y-0 pointer-events-auto" : "invisible -translate-y-full pointer-events-none",
       ].join(" ")}
     >
-      {/* Top corners: real logo + [ Close ] */}
+      {/* Top row */}
       <div className="flex items-center justify-between">
-        <Link href="/" onClick={onClose} aria-label={`${SITE.name} — Home`}>
+        <Link href="/" onClick={onClose} aria-label="Signature Cafe — Home">
           <SignatureWordmark variant="compact" tone="light" />
         </Link>
-
-        <BracketLink
-          ref={closeBtnRef as React.Ref<HTMLElement>}
+        <CableLink
+          ref={closeRef as React.Ref<HTMLElement>}
           tone="light"
           onClick={onClose}
-          ariaLabel="Close navigation menu"
+          ariaLabel="Close full-screen menu"
         >
           Close
-        </BracketLink>
+        </CableLink>
       </div>
 
-      {/* Two loose centred mono uppercase groups */}
-      <nav
-        aria-label="Primary navigation"
-        className="flex flex-1 flex-col items-center justify-center gap-8 overflow-y-auto py-4 md:gap-12"
-      >
-        {/* Group 1: Pages */}
-        <ul className="flex flex-col items-center gap-2 md:gap-3">
-          {pageLinks.map((item, idx) => (
-            <li
-              key={item.href}
-              style={{
-                opacity: isOpen ? 1 : 0,
-                transform: isOpen ? "translate3d(0, 0, 0)" : "translate3d(0, 14px, 0)",
-                transitionProperty: "opacity, transform",
-                transitionDuration: "600ms",
-                transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
-                transitionDelay: isOpen ? `${320 + idx * 55}ms` : "0ms",
-              }}
-            >
-              <BracketLink href={item.href} onClick={onClose} tone="light">
-                {item.label}
-              </BracketLink>
-            </li>
-          ))}
-        </ul>
-
-        {/* Group 2: Actions */}
-        <ul className="flex flex-col items-center gap-2 md:gap-3">
-          {[
-            { label: "Menu", node: <BracketLink href="/menu" onClick={onClose} tone="gold">Menu</BracketLink> },
-            { label: "Reserve", node: <BracketLink onClick={() => handleAction("reserve")} tone="light">Reserve</BracketLink> },
-            { label: "Call", node: <BracketLink onClick={() => handleAction("call")} tone="light">Call</BracketLink> },
-            { label: "WhatsApp", node: <BracketLink onClick={() => handleAction("whatsapp")} tone="light">WhatsApp</BracketLink> },
-            {
-              label: "Instagram",
-              node: (
-                <BracketLink
-                  href={SITE.instagramUrl}
-                  external
-                  onClick={() => {
-                    trackEvent("instagram_click", { source: "explore_overlay" });
-                    onClose();
-                  }}
-                  tone="light"
+      {/* Main split: Large serif links left, hover photo preview right (desktop) */}
+      <div className="grid flex-1 grid-cols-1 items-center gap-10 py-8 md:grid-cols-12 md:gap-8">
+        <nav aria-label="Primary navigation" className="md:col-span-6">
+          <ul className="flex flex-col items-start gap-2 md:gap-3">
+            {PRIMARY_LINKS.map((item, idx) => (
+              <li
+                key={item.href}
+                onMouseEnter={() => setActiveIdx(idx)}
+                onFocus={() => setActiveIdx(idx)}
+                style={{
+                  opacity: isOpen ? 1 : 0,
+                  transform: isOpen ? "translate3d(0,0,0)" : "translate3d(0,18px,0)",
+                  transition: `opacity 550ms cubic-bezier(0.16,1,0.3,1) ${180 + idx * 45}ms, transform 550ms cubic-bezier(0.16,1,0.3,1) ${180 + idx * 45}ms`,
+                }}
+              >
+                <Link
+                  href={item.href}
+                  onClick={onClose}
+                  className="group inline-flex items-baseline gap-4 font-display text-[clamp(2.2rem,5vw,4.1rem)] font-light leading-[1.06] text-[#F3EDE2] transition-colors duration-300 hover:text-[#E8A54B]"
                 >
-                  Instagram
-                </BracketLink>
-              ),
-            },
-          ].map((item, idx) => (
-            <li
-              key={item.label}
-              style={{
-                opacity: isOpen ? 1 : 0,
-                transform: isOpen ? "translate3d(0, 0, 0)" : "translate3d(0, 14px, 0)",
-                transitionProperty: "opacity, transform",
-                transitionDuration: "600ms",
-                transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
-                transitionDelay: isOpen ? `${650 + idx * 55}ms` : "0ms",
+                  <span className="font-sans text-[10px] tracking-[0.2em] text-[#7E97A6] group-hover:text-[#E8A54B]">
+                    {`0${idx + 1}`}
+                  </span>
+                  <span>{item.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          {/* Action links housed cleanly inside full-screen menu */}
+          <div className="mt-8 flex flex-wrap items-center gap-7 border-t border-[#F3EDE2]/12 pt-6">
+            <CableLink tone="amber" onClick={() => handleAction("reserve")}>
+              Reserve
+            </CableLink>
+            <CableLink tone="light" onClick={() => handleAction("call")}>
+              Call
+            </CableLink>
+            <CableLink tone="light" onClick={() => handleAction("whatsapp")}>
+              WhatsApp
+            </CableLink>
+            <CableLink
+              href={SITE.instagramUrl}
+              external
+              tone="light"
+              onClick={() => {
+                trackEvent("instagram_click", { source: "explore_overlay" });
+                onClose();
               }}
             >
-              {item.node}
-            </li>
-          ))}
-        </ul>
-      </nav>
+              Instagram
+            </CableLink>
+          </div>
+        </nav>
 
-      {/* Bottom corners: Address left, Hours / phone right */}
-      <div className="flex items-end justify-between gap-4 font-mono text-[10px] uppercase leading-[1.6] tracking-[0.2em] text-[#F4EBD9]/75 md:text-[11px]">
-        <div>
-          <p>{SITE.address.line1}</p>
-          <p>{SITE.address.line2}</p>
+        {/* Desktop hover image preview */}
+        <div className="relative hidden h-[64vh] w-full overflow-hidden bg-[#0A1A30] md:col-span-6 md:block">
+          {PRIMARY_LINKS.map((item, idx) => (
+            <div
+              key={item.href}
+              className="absolute inset-0 transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+              style={{ opacity: idx === activeIdx ? 1 : 0 }}
+            >
+              <Image
+                src={item.preview}
+                alt={item.alt}
+                fill
+                sizes="45vw"
+                className="object-cover object-center"
+              />
+            </div>
+          ))}
         </div>
-        <div className="text-right">
-          <p>{SITE.hours.display}</p>
-          <p>{SITE.instagramHandle}</p>
-        </div>
+      </div>
+
+      {/* Bottom address + hours */}
+      <div className="flex flex-col justify-between gap-2 text-[11px] uppercase tracking-[0.16em] text-[#7E97A6] sm:flex-row sm:items-end">
+        <span>{SITE.address.full}</span>
+        <span>Open daily · {SITE.hours.display}</span>
       </div>
     </div>
   );

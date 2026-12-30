@@ -1,38 +1,36 @@
 import type { Metadata } from "next";
-import { CHAPTERS } from "@/content/site";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import { getRestaurantJsonLd } from "@/lib/seo/structured-data";
-import { HeroCurtainSection } from "@/components/home/HeroCurtainSection";
-import { EssenceSection } from "@/components/home/EssenceSection";
-import { CafeVibeSection } from "@/components/home/CafeVibeSection";
-import { ChapterSplitSingle } from "@/components/home/ChapterSplitSingle";
-import { MovingPlatesSection } from "@/components/home/MovingPlatesSection";
-import { ConversionSection } from "@/components/home/ConversionSection";
+import { HeroSlideshow } from "@/components/home/HeroSlideshow";
+import { EssenceScroll } from "@/components/home/EssenceScroll";
+import { DayToNightSection } from "@/components/home/DayToNightSection";
+import { ChapterAlternating } from "@/components/home/ChapterAlternating";
+import { SignatureDishesHorizontal } from "@/components/home/SignatureDishesHorizontal";
+import { ReserveBand } from "@/components/home/ReserveBand";
 
 export const metadata: Metadata = createPageMetadata({
   title:
     "Signature Cafe Delhi — Rooftop Cafe in Majnu Ka Tilla | Yamuna & Signature Bridge View",
   description:
-    "Rooftop cafe in Majnu Ka Tilla overlooking the Yamuna River and Signature Bridge. Open daily 8 AM – 10 PM. Browse the menu, gallery, and visit details.",
+    "A slow rooftop cafe above the Yamuna in Majnu Ka Tilla facing the Signature Bridge. Open daily 8:00 AM – 10:00 PM.",
   path: "/",
   image: "/images/hero-poster.png",
 });
 
 /**
- * Exact Noren Homepage Flow:
- *  1. Header (no background bar) + Explore overlay (in layout.tsx)
- *  2. Hero (#013668 blue field with logo -> full-bleed rooftop photo)
- *  3. // THE ESSENCE manifesto (cream, centred narrow paragraph)
- *  4. Chapter 01 // THE ROOFTOP (50/50 split)
- *  5. Chapter 02 // THE KITCHEN (50/50 split)
- *  6. Moving Plates Section (interactive editorial dish showcase)
- *  7. Chapter 03 // TONIGHT (50/50 split)
- *  8. Around-the-table conversion (100vh full-bleed photo + wide-gap bracket links)
- *  9. Footer (pinned reveal — in layout.tsx)
+ * Exact Redesign Homepage Order (30 Dec 2026 brief):
+ *  1. Hero (slow 5-photo slideshow, framed shrink on scroll)
+ *  2. Essence (words brighten one by one on scroll)
+ *  3. Day to night (pinned 08:00 -> 22:00 clock, cream -> amber -> navy, fairy lights)
+ *  4. Rooftop (image left, alternating)
+ *  5. Kitchen (image right, alternating)
+ *  6. Tonight (image left, alternating)
+ *  7. Signature dishes (horizontal scroll desktop / swipe mobile, large dynamic dish name)
+ *  8. Reserve ("Your table's waiting" + slow scaling night view)
+ *  9. Footer (3 columns Visit / Contact / Hours + giant letter-by-letter SIGNATURE)
  */
 export default function HomePage() {
   const jsonLd = getRestaurantJsonLd();
-  const [rooftop, kitchen, tonight] = CHAPTERS;
 
   return (
     <>
@@ -41,50 +39,55 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="relative w-full bg-[#013668]">
-        <HeroCurtainSection />
-        <EssenceSection />
-        <CafeVibeSection />
+      <div className="relative w-full bg-[#061222]">
+        <HeroSlideshow />
+        <EssenceScroll />
+        <DayToNightSection />
 
-        <ChapterSplitSingle
-          id={rooftop.id}
-          eyebrow={rooftop.eyebrow}
-          indexLabel={`${rooftop.index} / 03`}
-          headline={rooftop.headline}
-          body={rooftop.body}
-          image={rooftop.image}
-          imageAlt={rooftop.imageAlt}
-          footnote={rooftop.footnote}
+        <ChapterAlternating
+          id="the-rooftop"
+          index="01"
+          eyebrow="The Rooftop"
+          headline="Open sky above the river."
+          body="Two levels overlooking the Yamuna and the leaning steel arc of the Signature Bridge. Come for golden hour by the rail or quiet mornings indoors."
+          image="/images/chapter-rooftop.png"
+          imageAlt="Open rooftop terrace with wood pergola and cane seating facing the Signature Bridge"
+          ctaLabel="Explore Rooftop"
           ctaHref="/the-rooftop"
+          imageRight={false}
+          tone="cream"
         />
 
-        <ChapterSplitSingle
-          id={kitchen.id}
-          eyebrow={kitchen.eyebrow}
-          indexLabel={`${kitchen.index} / 03`}
-          headline={kitchen.headline}
-          body={kitchen.body}
-          image={kitchen.image}
-          imageAlt={kitchen.imageAlt}
-          footnote={kitchen.footnote}
-          ctaHref="/the-kitchen"
+        <ChapterAlternating
+          id="the-kitchen"
+          index="02"
+          eyebrow="The Kitchen"
+          headline="Many cravings, one table."
+          body="Tibetan breakfast and butter tea at 8 AM. Kothey momos, veg sushi, vodka stracciatella pasta, smash burgers and wood-fired pizza all day long."
+          image="/images/chapter-kitchen.png"
+          imageAlt="Overhead spread of kothey momos, sushi, butter tea and cold coffee on cream marble"
+          ctaLabel="Browse Menu"
+          ctaHref="/menu"
+          imageRight={true}
+          tone="cream"
         />
 
-        <MovingPlatesSection />
-
-        <ChapterSplitSingle
-          id={tonight.id}
-          eyebrow={tonight.eyebrow}
-          indexLabel={`${tonight.index} / 03`}
-          headline={tonight.headline}
-          body={tonight.body}
-          image={tonight.image}
-          imageAlt={tonight.imageAlt}
-          footnote={tonight.footnote}
+        <ChapterAlternating
+          id="tonight"
+          index="03"
+          eyebrow="Tonight"
+          headline="Blue booths & fairy lights."
+          body="As dusk falls, warm pendants glow under dark wood slats and the bridge lights up outside. Evening live-music schedule confirmed directly via @signaturecafedelhi."
+          image="/images/chapter-tonight.png"
+          imageAlt="Deep blue velvet booths, dark wood slat ceiling, green wall and warm evening lights"
+          ctaLabel="See Tonight"
           ctaHref="/tonight"
+          imageRight={false}
+          tone="cream"
         />
 
-        <ConversionSection />
+        <SignatureDishesHorizontal />
+        <ReserveBand />
       </div>
     </>
   );
