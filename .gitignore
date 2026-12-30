@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+.DS_Store
+*.log
+*.blend1
+coverage/
+playwright-report/
+test-results/
+tsconfig.tsbuildinfo
+.vercel/

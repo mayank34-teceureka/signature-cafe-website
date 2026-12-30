@@ -1,0 +1,10 @@
+blender/
+docs/
+tests/
+*.blend
+*.blend1
+tsconfig.tsbuildinfo
+.env
+.env.local
+.DS_Store
+*.log

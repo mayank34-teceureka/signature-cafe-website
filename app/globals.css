@@ -1,0 +1,249 @@
+@import "tailwindcss";
+
+:root {
+  --night: #013668;
+  --night-deep: #002345;
+  --cream: #F4EBD9;
+  --gold: #C9A24B;
+  --wood: #3A2A1E;
+  --ink: #14202E;
+}
+
+@theme inline {
+  --color-night: var(--night);
+  --color-night-deep: var(--night-deep);
+  --color-cream: var(--cream);
+  --color-gold: var(--gold);
+  --color-wood: var(--wood);
+  --color-ink: var(--ink);
+
+  --font-display: var(--font-display), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-sans), "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --radius-none: 0px;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-radius: 0;
+  }
+
+  html {
+    background-color: var(--night-deep);
+    color: var(--cream);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--night-deep);
+    color: var(--cream);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.55;
+    overflow-x: clip;
+    min-height: 100svh;
+  }
+
+  ::selection {
+    background-color: var(--gold);
+    color: var(--night-deep);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  /* Subtle hairline scrollbar matching night-deep & gold */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--night-deep);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--cream) 22%, transparent);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--gold);
+  }
+}
+
+/* Accessible skip link */
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 120;
+  padding: 12px 20px;
+  background-color: var(--gold);
+  color: var(--night-deep);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transform: translateY(-110%);
+  transition: transform 0.18s ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 1px solid var(--cream);
+  outline-offset: -3px;
+}
+
+/* Noren-inspired inverted type scale helpers */
+.meta-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.signature-wordmark-display {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(4.2rem, 19vw, 18rem);
+  line-height: 0.82;
+  letter-spacing: -0.038em;
+  text-transform: lowercase;
+}
+
+.hairline-border-top {
+  border-top: 1px solid color-mix(in srgb, var(--cream) 14%, transparent);
+}
+
+.hairline-border-bottom {
+  border-bottom: 1px solid color-mix(in srgb, var(--cream) 14%, transparent);
+}
+
+/* Quiet-luxury soft lighting, film grain & ambient animations */
+.sig-film-grain {
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 220px 220px;
+}
+
+@keyframes sigSoftBreath {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.78;
+    transform: translate3d(0, -10px, 0) scale(1.06);
+  }
+}
+
+@keyframes sigAmbientDrift {
+  0%,
+  100% {
+    transform: translate3d(-2%, 0%, 0) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(3%, -3%, 0) scale(1.08);
+    opacity: 0.75;
+  }
+}
+
+@keyframes sigBokehTwinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.62;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes sigLogoSheen {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.65;
+  }
+  65% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(220%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.sig-soft-breath {
+  animation: sigSoftBreath 9s ease-in-out infinite;
+}
+
+.sig-ambient-drift {
+  animation: sigAmbientDrift 14s ease-in-out infinite;
+}
+
+.sig-bokeh-dot {
+  animation: sigBokehTwinkle var(--twinkle-dur, 4.6s) ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+
+.sig-logo-sheen {
+  animation: sigLogoSheen 2.4s cubic-bezier(0.16, 1, 0.3, 1) 1.6s 1 forwards;
+}
+
+/* Reduced motion — honors both OS setting and explicit user toggle */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+[data-motion="reduced"] {
+  scroll-behavior: auto;
+}
+
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Print stylesheet for clean QR/table menu printouts */
+@media print {
+  header,
+  footer,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: var(--cream) !important;
+    color: var(--ink) !important;
+  }
+}

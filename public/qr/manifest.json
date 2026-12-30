@@ -1,0 +1,148 @@
+{
+  "baseUrl": "https://signaturecafedelhi.com",
+  "siteUrlConfigured": false,
+  "errorCorrectionLevel": "H",
+  "generatedAt": "2026-12-28T17:24:01.830Z",
+  "entries": [
+    {
+      "id": "counter",
+      "label": "Counter & Standee",
+      "subtitle": "Generic Digital Menu",
+      "kind": "counter",
+      "tableNumber": null,
+      "url": "https://signaturecafedelhi.com/menu?src=counter",
+      "svgPath": "/qr/counter.svg",
+      "pngPath": "/qr/counter.png"
+    },
+    {
+      "id": "instagram",
+      "label": "Instagram Bio / Story",
+      "subtitle": "Social Entry Menu",
+      "kind": "social",
+      "tableNumber": null,
+      "url": "https://signaturecafedelhi.com/menu?src=ig",
+      "svgPath": "/qr/instagram.svg",
+      "pngPath": "/qr/instagram.png"
+    },
+    {
+      "id": "table-01",
+      "label": "Table 1",
+      "subtitle": "Scan to view menu",
+      "kind": "table",
+      "tableNumber": 1,
+      "url": "https://signaturecafedelhi.com/menu?table=1&src=qr",
+      "svgPath": "/qr/table-01.svg",
+      "pngPath": "/qr/table-01.png"
+    },
+    {
+      "id": "table-02",
+      "label": "Table 2",
+      "subtitle": "Scan to view menu",
+      "kind": "table",
+      "tableNumber": 2,
+      "url": "https://signaturecafedelhi.com/menu?table=2&src=qr",
+      "svgPath": "/qr/table-02.svg",
+      "pngPath": "/qr/table-02.png"
+    },
+    {
+      "id": "table-03",
+      "label": "Table 3",
+      "subtitle": "Scan to view menu",
+      "kind": "table",
+      "tableNumber": 3,
+      "url": "https://signaturecafedelhi.com/menu?table=3&src=qr",
+      "svgPath": "/qr/table-03.svg",
+      "pngPath": "/qr/table-03.png"
+    },
+    {
+      "id": "table-04",
+      "label": "Table 4",
+      "subtitle": "Scan to view menu",
+      "kind": "table",
+      "tableNumber": 4,
+      "url": "https://signaturecafedelhi.com/menu?table=4&src=qr",
+      "svgPath": "/qr/table-04.svg",
+      "pngPath": "/qr/table-04.png"
+    },
+    {
+      "id": "table-05",
+      "label": "Table 5",
+      "subtitle": "Scan to view menu",
+      "kind": "table",
+      "tableNumber": 5,
+      "url": "https://signaturecafedelhi.com/menu?table=5&src=qr",
+      "svgPath": "/qr/table-05.svg",
+      "pngPath": "/qr/table-05.png"
+    },
+    {
+      "id": "table-06",
+      "label": "Table 6",
+      "subtitle": "Scan to view menu",
+      "kind": "table",
+      "tableNumber": 6,
+      "url": "https://signaturecafedelhi.com/menu?table=6&src=qr",
+      "svgPath": "/qr/table-06.svg",
+      "pngPath": "/qr/table-06.png"
+    },
+    {
+      "id": "table-07",
+      "label": "Table 7",
+      "subtitle": "Scan to view menu",
+      "kind": "table",
+      "tableNumber": 7,
+      "url": "https://signaturecafedelhi.com/menu?table=7&src=qr",
+      "svgPath": "/qr/table-07.svg",
+      "pngPath": "/qr/table-07.png"
+    },
+    {
+      "id": "table-08",
+      "label": "Table 8",
+      "subtitle": "Scan to view menu",
+      "kind": "table",
+      "tableNumber": 8,
+      "url": "https://signaturecafedelhi.com/menu?table=8&src=qr",
+      "svgPath": "/qr/table-08.svg",
+      "pngPath": "/qr/table-08.png"
+    },
+    {
+      "id": "table-09",
+      "label": "Table 9",
+      "subtitle": "Scan to view menu",
+      "kind": "table",
+      "tableNumber": 9,
+      "url": "https://signaturecafedelhi.com/menu?table=9&src=qr",
+      "svgPath": "/qr/table-09.svg",
+      "pngPath": "/qr/table-09.png"
+    },
+    {
+      "id": "table-10",
+      "label": "Table 10",
+      "subtitle": "Scan to view menu",
+      "kind": "table",
+      "tableNumber": 10,
+      "url": "https://signaturecafedelhi.com/menu?table=10&src=qr",
+      "svgPath": "/qr/table-10.svg",
+      "pngPath": "/qr/table-10.png"
+    },
+    {
+      "id": "table-11",
+      "label": "Table 11",
+      "subtitle": "Scan to view menu",
+      "kind": "table",
+      "tableNumber": 11,
+      "url": "https://signaturecafedelhi.com/menu?table=11&src=qr",
+      "svgPath": "/qr/table-11.svg",
+      "pngPath": "/qr/table-11.png"
+    },
+    {
+      "id": "table-12",
+      "label": "Table 12",
+      "subtitle": "Scan to view menu",
+      "kind": "table",
+      "tableNumber": 12,
+      "url": "https://signaturecafedelhi.com/menu?table=12&src=qr",
+      "svgPath": "/qr/table-12.svg",
+      "pngPath": "/qr/table-12.png"
+    }
+  ]
+}
