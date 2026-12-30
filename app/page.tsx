@@ -4,6 +4,7 @@ import { createPageMetadata } from "@/lib/seo/metadata";
 import { getRestaurantJsonLd } from "@/lib/seo/structured-data";
 import { HeroCurtainSection } from "@/components/home/HeroCurtainSection";
 import { EssenceSection } from "@/components/home/EssenceSection";
+import { CafeVibeSection } from "@/components/home/CafeVibeSection";
 import { ChapterSplitSingle } from "@/components/home/ChapterSplitSingle";
 import { MovingPlatesSection } from "@/components/home/MovingPlatesSection";
 import { ConversionSection } from "@/components/home/ConversionSection";
@@ -43,6 +44,7 @@ export default function HomePage() {
       <div className="relative w-full bg-[#013668]">
         <HeroCurtainSection />
         <EssenceSection />
+        <CafeVibeSection />
 
         <ChapterSplitSingle
           id={rooftop.id}

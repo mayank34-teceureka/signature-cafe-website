@@ -68,7 +68,7 @@ export function HeroCurtainSection() {
       {/* Band 1: Pure flat exact logo blue #013668 with whisper-soft velvet dusk light */}
       <section
         aria-label="Signature Cafe Delhi"
-        className="relative flex h-[100svh] min-h-[600px] w-full flex-col justify-between overflow-hidden bg-[#013668] px-4 py-6 text-[#F4EBD9] md:px-6 md:py-6"
+        className="relative flex h-[100svh] min-h-[600px] w-full flex-col justify-between overflow-hidden bg-[#013668] px-4 pb-6 pt-[88px] text-[#F4EBD9] sm:pt-[96px] md:px-6 md:pb-7 md:pt-[108px]"
       >
         {/* Whisper-soft breathing champagne-gold horizon pool (low opacity, non-distracting) */}
         <div
@@ -89,9 +89,9 @@ export function HeroCurtainSection() {
           }}
         />
 
-        {/* Real uploaded Signature Cafe logo anchored top-left with subtle scroll drift & one-shot sheen */}
+        {/* Real uploaded Signature Cafe logo anchored cleanly BELOW the fixed header (zero phone overlap) */}
         <div
-          className="relative z-10 w-fit pt-1 md:pt-0 will-change-transform"
+          className="relative z-10 w-fit max-w-full will-change-transform"
           style={{
             opacity: entered ? logoFade : 0,
             transform: motionEnabled
@@ -112,7 +112,7 @@ export function HeroCurtainSection() {
               width={652}
               height={389}
               priority
-              className="h-auto w-[clamp(15rem,38vw,34rem)] select-none"
+              className="h-auto w-[clamp(14rem,66vw,34rem)] md:w-[clamp(18rem,38vw,34rem)] select-none"
             />
             {motionEnabled && (
               <span
@@ -126,11 +126,14 @@ export function HeroCurtainSection() {
               />
             )}
           </div>
+          <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.24em] text-[#C9A24B]/90 md:mt-5 md:text-[11px]">
+            {"// SLOW ROOFTOP · YAMUNA & SIGNATURE BRIDGE"}
+          </p>
         </div>
 
-        {/* Tiny 2-line tracked mono corner micro-labels */}
+        {/* Tiny 2-line tracked mono corner micro-labels + gentle scroll line */}
         <div
-          className="relative z-10 flex items-end justify-between gap-4 font-mono text-[10px] uppercase leading-[1.65] tracking-[0.22em] text-[#F4EBD9]/82 md:text-[11px]"
+          className="relative z-10 flex items-end justify-between gap-4 font-mono text-[10px] uppercase leading-[1.65] tracking-[0.2em] text-[#F4EBD9]/82 md:text-[11px] md:tracking-[0.22em]"
           style={{
             opacity: Math.max(0.2, 1 - heroProgress * 1.1),
           }}
@@ -141,6 +144,18 @@ export function HeroCurtainSection() {
               <p>MAJNU KA TILLA</p>
             </div>
           </SideReveal>
+
+          {motionEnabled && (
+            <div
+              aria-hidden="true"
+              className="hidden flex-col items-center gap-2 pb-1 text-[#C9A24B]/80 md:flex"
+            >
+              <span className="text-[9px] tracking-[0.28em]">SCROLL</span>
+              <span className="block h-8 w-px overflow-hidden bg-[#F4EBD9]/18">
+                <span className="sig-scroll-pulse block h-1/2 w-full bg-[#C9A24B]" />
+              </span>
+            </div>
+          )}
 
           <SideReveal direction="right" distance={22} delay={280}>
             <div className="text-right">

@@ -148,6 +148,8 @@ export function MovingPlatesSection() {
   const [isTabVisible, setIsTabVisible] = useState(true);
   const [activeIndex, setActiveIndex] = useState(START_INDEX);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [headerVisible, setHeaderVisible] = useState(false);
+  const [scrollShift, setScrollShift] = useState(0);
 
   const clearResetTimer = useCallback(() => {
     if (resetTimerRef.current !== null) {
@@ -252,6 +254,51 @@ export function MovingPlatesSection() {
     }
   };
 
+  // Scroll-linked entrance & gentle glow drift (does NOT control plate step timing)
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setHeaderVisible(true);
+        }
+      },
+      { threshold: 0.14 },
+    );
+    io.observe(el);
+
+    if (!motionEnabled) {
+      setScrollShift(0);
+      return () => io.disconnect();
+    }
+
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const rect = el.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        const norm = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
+        setScrollShift(Math.max(-1, Math.min(1, norm)));
+      });
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      io.disconnect();
+    };
+  }, [motionEnabled]);
+
+  const currentDish =
+    DISHES[((activeIndex % DISH_COUNT) + DISH_COUNT) % DISH_COUNT];
+  const currentDishNum =
+    (((activeIndex % DISH_COUNT) + DISH_COUNT) % DISH_COUNT) + 1;
+
   return (
     <section
       ref={sectionRef}
@@ -311,18 +358,33 @@ export function MovingPlatesSection() {
         ))}
       </div>
 
-      {/* Subtle soft warm radial glow behind the centre plate */}
+      {/* Subtle soft warm radial glow behind the centre plate (gentle scroll drift) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[54%] h-[min(78vw,780px)] w-[min(110vw,1220px)] -translate-x-1/2 -translate-y-1/2"
+        className="pointer-events-none absolute left-1/2 top-[54%] h-[min(78vw,780px)] w-[min(110vw,1220px)] will-change-transform"
         style={{
           background:
-            "radial-gradient(ellipse at center, rgba(201,162,75,0.16) 0%, rgba(1,54,104,0.14) 42%, rgba(5,10,31,0) 72%)",
+            "radial-gradient(ellipse at center, rgba(201,162,75,0.18) 0%, rgba(1,54,104,0.16) 42%, rgba(5,10,31,0) 72%)",
+          transform: motionEnabled
+            ? `translate3d(-50%, calc(-50% + ${(scrollShift * -24).toFixed(1)}px), 0)`
+            : "translate3d(-50%, -50%, 0)",
         }}
       />
 
-      {/* Header copy */}
-      <div className="relative z-10 mx-auto max-w-[920px] px-6 text-center">
+      {/* Header copy with smooth scroll-linked arrival */}
+      <div
+        className="relative z-10 mx-auto max-w-[920px] px-6 text-center"
+        style={{
+          opacity: headerVisible ? 1 : 0,
+          transform: motionEnabled
+            ? headerVisible
+              ? "translate3d(0, 0, 0)"
+              : "translate3d(0, 26px, 0)"
+            : "none",
+          transition:
+            "opacity 900ms cubic-bezier(0.16, 1, 0.3, 1), transform 900ms cubic-bezier(0.16, 1, 0.3, 1)",
+        }}
+      >
         <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#C9A24B]">
           {"// THE SIGNATURES"}
         </p>
@@ -332,6 +394,18 @@ export function MovingPlatesSection() {
         >
           Crafted icons <em className="italic text-[#C9A24B]">&amp;</em> signature plates.
         </h2>
+        <div
+          aria-hidden="true"
+          className="mx-auto mt-6 h-px w-16 origin-center bg-[#C9A24B]/60"
+          style={{
+            transform: motionEnabled
+              ? headerVisible
+                ? "scaleX(1)"
+                : "scaleX(0)"
+              : "scaleX(1)",
+            transition: "transform 1050ms cubic-bezier(0.16, 1, 0.3, 1) 240ms",
+          }}
+        />
       </div>
 
       {/* Screen-reader list of all 10 signature dishes */}
@@ -455,8 +529,24 @@ export function MovingPlatesSection() {
         </div>
       </div>
 
+      {/* Active centre-plate dish spotlight caption */}
+      <div
+        aria-live="off"
+        className="relative z-10 mt-2 flex flex-col items-center gap-1 px-6 text-center"
+      >
+        <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#C9A24B]">
+          {`${String(currentDishNum).padStart(2, "0")} / ${String(DISH_COUNT).padStart(2, "0")}`}
+        </span>
+        <p
+          key={currentDish.id}
+          className="font-display text-[22px] font-light tracking-[-0.01em] text-[#F4EBD9] md:text-[26px]"
+        >
+          {currentDish.name}
+        </p>
+      </div>
+
       {/* Bottom CTA */}
-      <div className="relative z-10 mt-8 flex justify-center px-6 md:mt-10">
+      <div className="relative z-10 mt-7 flex justify-center px-6 md:mt-8">
         <Link
           href="/gallery"
           style={{ borderRadius: "9999px" }}
