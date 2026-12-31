@@ -1,171 +1,141 @@
-# Signature Cafe Delhi
+<div align="center">
 
-Website and fast mobile QR digital menu for **Signature Cafe Delhi** — a rooftop cafe in Majnu Ka Tilla overlooking the Yamuna and the Signature Bridge.
+<!-- Animated Gradient Header Banner -->
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:050C16,50:CA793F,100:F2C98A&height=200&section=header&text=Signature%20Cafe%20Delhi&fontSize=48&fontColor=F5EDE0&animation=fadeIn&fontAlignY=38&desc=Rooftop%20Cafe%20%E2%80%A2%203D%20Scroll%20Experience%20%E2%80%A2%20Digital%20QR%20Menu&descAlignY=60&descSize=16" alt="Signature Cafe Delhi Banner" />
 
-Built with **Next.js 15 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, **React Three Fiber v9 + Three.js**, **GSAP ScrollTrigger**, **Lenis**, and **Zod**.
+<!-- Animated Typing Tagline -->
+<a href="https://github.com/rishvmiyani/signature-cafe-website">
+  <img src="https://readme-typing-svg.demolab.com?font=DM+Sans&weight=500&size=20&duration=3000&pause=1000&color=F2C98A&center=true&vCenter=true&width=680&lines=Overlooking+the+Yamuna+%26+Signature+Bridge;Custom+Sunglasses+Lens+Zoom+Scroll+Portal;Built+with+Next.js+15+%E2%80%A2+GSAP+%E2%80%A2+Three.js+%E2%80%A2+Lenis;Fast+Mobile-First+QR+Digital+Menu" alt="Typing SVG" />
+</a>
+
+<br />
+
+<!-- Tech Badges -->
+<p>
+  <img src="https://img.shields.io/badge/Next.js-15.5-050C16?style=for-the-badge&logo=nextdotjs&logoColor=F5EDE0" alt="Next.js" />
+  <img src="https://img.shields.io/badge/React-19-050C16?style=for-the-badge&logo=react&logoColor=F2C98A" alt="React" />
+  <img src="https://img.shields.io/badge/TypeScript-5.8-050C16?style=for-the-badge&logo=typescript&logoColor=F2C98A" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-4.1-050C16?style=for-the-badge&logo=tailwindcss&logoColor=F2C98A" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/GSAP-ScrollTrigger-050C16?style=for-the-badge&logo=greensock&logoColor=CA793F" alt="GSAP" />
+  <img src="https://img.shields.io/badge/Three.js-R3F-050C16?style=for-the-badge&logo=threedotjs&logoColor=F5EDE0" alt="Three.js" />
+  <img src="https://img.shields.io/badge/Lenis-Smooth_Scroll-050C16?style=for-the-badge&logoColor=F2C98A" alt="Lenis" />
+</p>
+
+</div>
 
 ---
 
-## Quick Start
+## ✨ Overview
 
+**Signature Cafe Delhi** is an editorial, scroll-choreographed rooftop cafe website and fast QR digital menu located in **Majnu Ka Tilla**, overlooking the **Yamuna River** and the **Signature Bridge**.
+
+It combines **smooth editorial storytelling**, a **custom SVG sunglasses-lens zoom portal**, **GSAP ScrollTrigger timelines**, **Three.js / React Three Fiber** 3D visuals, and a **zero-friction mobile QR menu**.
+
+---
+
+## 🎯 Key Features & Creative Motion
+
+| Feature | Component / File | What It Does |
+| --- | --- | --- |
+| **Sunglasses Lens Zoom Portal** | `components/home/CafeLensPortal.tsx` | Pins the `charactor.svg` portrait, sweeps diagonal glare bands across both lenses, lights up a golden rim highlight, zooms smoothly through the left lens, and cross-fades into `/image.png` with a word-by-word headline reveal. |
+| **Scroll Progress Rail** | `components/home/ScrollProgressRail.tsx` | Sleek fixed top gradient progress bar driven directly by GSAP `ScrollTrigger`. |
+| **Real-Progress Bridge Preloader** | `components/motion/Preloader.tsx` | Minimalist SVG draws the Signature Bridge pylon & cables while preloading key assets (`0–100%`), with Skip & `prefers-reduced-motion` support. |
+| **Scroll-Scrubbed Frame Sequence** | `components/home/FrameSequenceCanvas.tsx` | Reusable Apple-style HTML5 `<canvas>` sequence scrubber with a 60fps procedural dawn-to-night bridge fallback (ready for Blender/Cinema 4D WebP/AVIF frames). |
+| **Chapter Storytelling** | `components/home/ChapterAlternating.tsx` | Alternating Rooftop, Kitchen, and Tonight sections with clip-path reveals, deep scroll parallax, and smooth hover zoom. |
+| **Optional Spline 3D Slot** | `components/three/SplineSlot.tsx` | Clean drop-in placeholder component for embedding interactive Spline 3D scenes. |
+| **Fast Digital QR Menu** | `app/menu/` & `public/qr/` | Category-filtered menu with generated table QR codes (`table-01` to `table-12`, `counter`, `instagram`). |
+
+---
+
+## 🎨 Art Direction — *Nocturnal Rooftop Atelier*
+
+| Token | Hex | Usage |
+| --- | --- | --- |
+| **River Obsidian** | `#050C16` | Primary dark canvas & footer |
+| **Espresso Bronze** | `#1A110C` | Secondary warm dark bands |
+| **Sunlit Terracotta** | `#CA793F` | Lens portal background & warm accents |
+| **Burnished Brass** | `#F2C98A` | Highlights, rim glows, progress rail |
+| **Raw Oat Cream** | `#F5EDE0` | Editorial light sections & primary ink |
+
+Typography pairs **Cormorant Garamond** (oversized display serif) with **DM Sans** (tracked micro-labels & crisp UI copy).
+
+---
+
+## 🛠️ Tech Stack
+
+- **Framework:** [Next.js 15](https://nextjs.org/) (App Router, Turbopack-ready)
+- **Language:** [TypeScript](https://www.typescriptlang.org/)
+- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
+- **Motion & Scroll:** [GSAP 3 + ScrollTrigger](https://gsap.com/), [Lenis](https://lenis.darkroom.engineering/)
+- **3D & Shaders:** [Three.js](https://threejs.org/), [React Three Fiber](https://r3f.docs.pmnd.rs/), [Drei](https://drei.docs.pmnd.rs/)
+- **Validation & Utilities:** [Zod](https://zod.dev/), [Lucide Icons](https://lucide.dev/), [QRCode](https://github.com/soldair/node-qrcode)
+
+---
+
+## 🚀 Run Locally in 3 Steps
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/rishvmiyani/signature-cafe-website.git
+cd signature-cafe-website
+```
+
+### 2. Install dependencies
 ```bash
 npm install
+```
+
+### 3. Start the development server
+```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) (home) or [http://localhost:3000/menu?src=qr](http://localhost:3000/menu?src=qr) (QR menu mode).
-
-### Key Scripts
-
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start local Next.js dev server |
-| `npm run validate-menu` | Validate menu data with Zod (schema, duplicates, alcohol guard, orphans) |
-| `npm run generate-qr` | Generate printable QR assets pointing to the canonical `/menu?src=qr` URL |
-| `npm run typecheck` | Run strict TypeScript check (`tsc --noEmit`) |
-| `npm test` | Run Node unit tests via `tsx --test tests/*.test.ts` |
-| `npm run build` | Validate menu, then run production Next.js build |
+Open **[http://localhost:3000](http://localhost:3000)** in your browser.
 
 ---
 
-## Architecture Overview
+## 📜 Available Scripts
+
+```bash
+npm run dev            # Start local Next.js dev server (http://localhost:3000)
+npm run build          # Validate menu data & create production build
+npm run start          # Run production server locally
+npm run typecheck      # Run TypeScript compiler checks
+npm run lint           # Run ESLint
+npm run validate-menu  # Validate menu JSON schema with Zod
+npm run generate-qr    # Regenerate table QR codes in public/qr/
+npm test               # Run unit tests
+```
+
+---
+
+## 📁 Project Structure
 
 ```text
-app/
-  page.tsx                 # 3D scroll-story home (Signature Bridge + rooftop chapters)
-  menu/page.tsx            # Fast, zero-WebGL digital & QR menu
-  menu/[category]/page.tsx # Direct category landing pages (indexed in sitemap)
-  visit/page.tsx           # Directions, hours, Call/WhatsApp/Map & rooftop booking handoff
-  gallery/page.tsx         # Curated atmosphere, bridge & dish gallery
-  qr/page.tsx              # Printable table QR sheet (disallowed in robots.txt)
-  robots.ts                # Crawler policy (/api/ and /qr disallowed, sitemap linked)
-  sitemap.ts               # Dynamic sitemap covering /, /menu, categories, /visit, /gallery
-components/
-  home/                    # Editorial scroll chapters
-  layout/                  # Header, footer, floating chrome
-  menu/                    # Search, dietary filters, category tabs, item cards
-  motion/                  # GSAP ScrollTrigger & reduced-motion choreography
-  three/                   # R3F v9 bridge scene + GLSL sky/Yamuna gradient shaders
-  ui/liquid-glass/         # LiquidGlassSurface (edge-refraction floating chrome)
-  ui/                      # HairlineBridge SVG & accessible UI primitives
-content/
-  site.ts                  # Canonical site URL, nav, brand copy & metadata defaults
-  verified-business-info.ts# Truth-checked phone, hours, links & confirmation flags
-  menu*                    # Local menu categories & items dataset
-lib/
-  menu/                    # Zod schema, queries, filtering helpers
-  seo/                     # Metadata builders & truth-filtered JSON-LD generators
-  integrations/            # WhatsApp booking message builder & external links
-  analytics.ts             # Zero-PII privacy-first event helper
-blender/
-  build_signature_bridge.py       # Procedural Signature Bridge & river scene generator
-  signature_bridge_scene.blend    # Saved Blender source scene
-  render_golden.png               # Golden-hour preview render
-public/
-  models/signature-bridge.glb     # Exported WebGL bridge model
-  images/                         # Hero poster & optimized imagery
-  qr/                             # Generated table QR SVGs/PNGs
-tests/
-  menu-schema.test.ts      # Zod schema, duplicate slugs, alcohol & orphan guards
-  menu-filters.test.ts     # Search, veg/non-veg, bestsellers, breakfast, category tests
-  reservation-flow.test.ts # Phone conflict, WhatsApp rooftop message, JSON-LD omission tests
-docs/
-  DESIGN-SKILLS-AUDIT.md   # How all 7 cloned design repos were applied
-  QA-REPORT.md             # Master Plan 6.6–6.8 checklist, budgets & launch blockers
+signature-cafe-website/
+├── app/                   # Next.js App Router pages (/, /menu, /the-rooftop, /the-kitchen, /tonight, /gallery, /visit, /qr)
+├── components/
+│   ├── home/              # CafeLensPortal, HeroSlideshow, EssenceScroll, DayToNightSection, ChapterAlternating, FrameSequenceCanvas, ScrollProgressRail
+│   ├── layout/            # Header, Footer, ExploreOverlay, StickyMobileBar
+│   ├── menu/              # Fast interactive MenuClient
+│   ├── motion/            # MotionProvider, Preloader, AmbientLighting, CustomCursor
+│   └── three/             # BridgeHeroScene, SignatureSculpture, GLSL shaders, SplineSlot
+├── public/
+│   ├── charactor.svg      # Custom illustrated character SVG for CafeLensPortal
+│   ├── image.png          # Reveal photo inside the sunglasses lenses
+│   ├── images/            # Hero, chapter, gallery, and dish photography
+│   ├── models/            # signature-bridge.glb 3D model
+│   └── qr/                # Generated SVG & PNG QR codes
+└── scripts/               # Menu validation & QR generation scripts
 ```
 
-### Routes & Performance Separation
-- **`/`** carries the interactive 3D Signature Bridge experience with an instant poster fallback (`public/images/hero-poster.png`) and reduced-motion support.
-- **`/menu` & `/menu/[category]`** ship **zero Three.js / WebGL** so table QR scans stay fast even on weak indoor 4G signals.
-- **`/qr`** generates print-ready table tents and is excluded from search indexing.
-
 ---
 
-## Blender 3D Pipeline
+<div align="center">
 
-The hero landmark is procedurally modeled in Blender to keep geometry clean, lightweight, and easy to re-export:
+<!-- Animated Footer Wave -->
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:050C16,50:CA793F,100:F2C98A&height=120&section=footer" alt="Footer Wave" />
 
-- **Script:** `blender/build_signature_bridge.py`
-- **Source file:** `blender/signature_bridge_scene.blend`
-- **Golden-hour render:** `blender/render_golden.png`
-- **Runtime asset:** `public/models/signature-bridge.glb`
+Built with care for **Signature Cafe Delhi** · Deployed on **Vercel**
 
-To rebuild the `.blend`, render, and `.glb` headless:
-
-```bash
-blender --background --python blender/build_signature_bridge.py
-```
-
-After rebuilding, verify `public/models/signature-bridge.glb` stays well within the mobile performance budget (see `docs/QA-REPORT.md`).
-
----
-
-## QR Code Generation
-
-Before printing table tents, confirm the final production domain in `content/site.ts` (`SITE.domain`), then run:
-
-```bash
-npm run generate-qr
-```
-
-Inspect the printable sheet at `/qr` (blocked in `app/robots.ts`) and test-scan printed proofs on both iOS Camera and Android Google Lens under warm/dim rooftop lighting.
-
----
-
-## Menu Validation
-
-Every production build runs `npm run validate-menu` automatically. It checks:
-- Strict Zod schema compliance (`lib/menu/schema.ts`)
-- Zero duplicate category or item slugs
-- Zero alcohol items (strict non-alcoholic cafe policy)
-- Zero orphan categories or broken category references
-- `verify-before-launch` tagging on any draft/unverified item fields
-
-To update prices or items in Phase 1, edit the local menu data file, run `npm run validate-menu && npm test`, and commit.
-
----
-
-## Sanity CMS (Phase 2 Path)
-
-A `sanity/` folder is scaffolded for Phase 2 once the cafe team wants browser-based menu editing without code deploys:
-1. Provision a Sanity project and populate `sanity/schemas/` matching `lib/menu/schema.ts`.
-2. Switch `lib/menu/queries.ts` to read from Sanity with Next.js cache tags and keep `app/api/revalidate` configured with a webhook secret.
-3. Keep `npm run validate-menu` as a CI gate against exported snapshots so the alcohol/slug/schema guarantees remain intact.
-
----
-
-## Cloned Design Repos Integration
-
-This build integrates patterns and engineering discipline from all **7** local reference repositories in `/Users/mayankkumar/.gemini/antigravity/scratch/design-repos/`:
-- `GSAP` (3.15.1) — ScrollTrigger scroll story, curtain lift, chapter reveals, marquee
-- `hairline` — pointer-reactive isometric line-art SVG (`HairlineBridge.tsx`)
-- `liquid-glass-react` (1.1.1) — restrained edge-refraction SVG displacement chrome (`LiquidGlassSurface.tsx`)
-- `shadergradient` (v2) — 3-stop smooth RGB sky & Yamuna GLSL gradient shader
-- `taste-skill` (2.6) — editorial spacing, anti-generic copywriting, quiet chrome
-- `ui-ux-pro-max-skill` — WCAG 2.2 AA contrast, ≥44px targets, keyboard focus traps, non-color dietary signals
-- `unslop` — zero AI-slop hype words, zero purple gradients, zero neon clutter, one bright element per screen
-
-Full breakdown: [`docs/DESIGN-SKILLS-AUDIT.md`](docs/DESIGN-SKILLS-AUDIT.md).
-
----
-
-## SEO, Structured Data & Privacy-First Analytics
-
-- **Metadata (`lib/seo/metadata.ts`):** Canonical URLs, Open Graph (`/images/hero-poster.png`), Twitter cards, and exact page titles for `/`, `/menu`, `/visit`, `/gallery`, and `/qr`.
-- **Structured data (`lib/seo/structured-data.ts`):** Outputs `Restaurant` and `Menu` JSON-LD using **verified facts only** — omits `telephone` while `isPhoneConfirmed === false`, omits `aggregateRating`/fake reviews, and omits alcohol.
-- **Analytics (`lib/analytics.ts`):** Zero-PII helper supporting `window.plausible` / `window.gtag` (with safe dev logging). Strips personal keys and email/phone patterns defensively; never throws.
-
----
-
-## Open `[CONFIRM]` Launch Blockers
-
-Do **not** launch publicly or print permanent table QR tents until these are verified by Mayank and the cafe owner (full table in [`docs/QA-REPORT.md`](docs/QA-REPORT.md)):
-
-- `[CONFIRM]` **Phone number conflict** — held as `CONFIRM_ME` (`isPhoneConfirmed = false`); omitted from `Restaurant` JSON-LD `telephone` until confirmed.
-- `[CONFIRM]` **WhatsApp booking number** — verify live staff phone receives rooftop reservation messages.
-- `[CONFIRM]` **Opening hours & last kitchen order** — weekday/weekend timings.
-- `[CONFIRM]` **Alcohol policy** — confirmed non-alcoholic; zero alcohol items allowed.
-- `[CONFIRM]` **Menu prices & tax note** — clear all `verify-before-launch` items.
-- `[CONFIRM]` **Final production domain** — update `SITE.domain` before regenerating QR codes and submitting sitemap.
-- `[CONFIRM]` **Real cafe photography** — confirm final cleared images for gallery & OG assets.
-- `[CONFIRM]` **Google Maps pin, Zomato & Instagram links** — verify Majnu Ka Tilla rooftop listing.
+</div>
