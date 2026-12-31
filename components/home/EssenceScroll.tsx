@@ -58,7 +58,7 @@ export function EssenceScroll() {
       ref={ref}
       id="essence"
       aria-labelledby="essence-heading"
-      className="flex min-h-[78svh] w-full flex-col justify-center bg-[#F3EDE2] px-4 py-24 text-[#14202E] md:min-h-[88svh] md:px-6 md:py-32"
+      className="flex min-h-[78svh] w-full flex-col justify-center bg-[#F5EDE0] px-4 py-24 text-[#14202E] md:min-h-[88svh] md:px-6 md:py-32"
     >
       <div className="mx-auto max-w-[920px]">
         <p

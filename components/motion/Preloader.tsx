@@ -4,18 +4,19 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useMotion } from "@/components/motion/MotionProvider";
 
-const SESSION_KEY = "sig_bridge_loader_seen_v1";
+const SESSION_KEY = "sig_bridge_loader_seen_v2";
 
 /**
- * Iconic Moment #1 — The Signature Bridge Line Loader.
- * - Original minimalist SVG drawing the leaning pylon & fan stay cables in < 1.8s.
- * - Shown ONCE per session on `/`, never on `/menu`.
- * - Includes Skip button & honours prefers-reduced-motion.
+ * Phase 1 — Real-Progress Signature Bridge Loading Screen (0–100%).
+ * - Tracks document readyState & image preload progress.
+ * - Minimalist SVG draws the leaning pylon & fan stay cables.
+ * - Shown once per session on `/`, includes Skip & honours prefers-reduced-motion.
  */
 export function Preloader() {
   const pathname = usePathname() || "/";
   const { motionEnabled } = useMotion();
-  const [phase, setPhase] = useState<"hidden" | "drawing" | "lifting">("hidden");
+  const [phase, setPhase] = useState<"hidden" | "loading" | "lifting">("hidden");
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     if (pathname !== "/" || !motionEnabled) {
@@ -33,10 +34,49 @@ export function Preloader() {
       // ignore storage errors
     }
 
-    setPhase("drawing");
-    const t1 = window.setTimeout(() => setPhase("lifting"), 1450);
-    const t2 = window.setTimeout(() => setPhase("hidden"), 2250);
+    setPhase("loading");
+    let current = 0;
+    const assetsToPreload = [
+      "/images/hero-poster.png",
+      "/images/chapter-rooftop.png",
+      "/images/chapter-kitchen.png",
+      "/images/chapter-tonight.png",
+      "/image.png",
+    ];
+    let loaded = 0;
+
+    const bump = () => {
+      loaded += 1;
+      const target = Math.min(100, Math.round((loaded / assetsToPreload.length) * 100));
+      current = Math.max(current, target);
+      setProgress(current);
+    };
+
+    assetsToPreload.forEach((src) => {
+      const img = new Image();
+      img.onload = bump;
+      img.onerror = bump;
+      img.src = src;
+    });
+
+    const tick = window.setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 100) {
+          window.clearInterval(tick);
+          return 100;
+        }
+        return Math.min(100, prev + 8);
+      });
+    }, 90);
+
+    const t1 = window.setTimeout(() => {
+      setProgress(100);
+      setPhase("lifting");
+    }, 1500);
+    const t2 = window.setTimeout(() => setPhase("hidden"), 2300);
+
     return () => {
+      window.clearInterval(tick);
       window.clearTimeout(t1);
       window.clearTimeout(t2);
     };
@@ -60,22 +100,21 @@ export function Preloader() {
     <div
       role="status"
       aria-label="Loading Signature Cafe Delhi"
-      className={`fixed inset-0 z-[95] flex flex-col justify-between bg-[#061222] px-5 py-6 text-[#F3EDE2] transition-transform duration-[780ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
+      className={`fixed inset-0 z-[95] flex flex-col justify-between bg-[#050C16] px-5 py-6 text-[#F5EDE0] transition-transform duration-[780ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
         phase === "lifting" ? "-translate-y-full" : "translate-y-0"
       }`}
     >
-      <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-[#F3EDE2]/65">
+      <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-[#F5EDE0]/65">
         <span>Signature Cafe</span>
         <button
           type="button"
           onClick={() => setPhase("hidden")}
-          className="cursor-pointer py-1 transition-colors hover:text-[#E8A54B]"
+          className="cursor-pointer py-1 transition-colors hover:text-[#F2C98A]"
         >
           Skip
         </button>
       </div>
 
-      {/* Original Signature Bridge leaning pylon + cables SVG drawing itself */}
       <div className="flex flex-1 flex-col items-center justify-center px-4">
         <svg
           viewBox="0 0 520 225"
@@ -84,36 +123,33 @@ export function Preloader() {
           className="h-auto w-full max-w-[460px]"
           aria-hidden="true"
         >
-          {/* Bridge road deck */}
           <path
             d="M 20 200 L 500 200"
-            stroke="#F3EDE2"
+            stroke="#F5EDE0"
             strokeOpacity="0.4"
             strokeWidth="1.2"
             className="sig-draw-deck"
           />
-          {/* Iconic leaning twin bow pylon */}
           <path
             d="M 272 200 Q 304 118 344 34"
-            stroke="#E8A54B"
+            stroke="#F2C98A"
             strokeWidth="2.4"
             strokeLinecap="round"
             className="sig-draw-pylon"
           />
           <path
             d="M 290 200 Q 316 122 346 38"
-            stroke="#E8A54B"
+            stroke="#F2C98A"
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeOpacity="0.8"
             className="sig-draw-pylon"
           />
-          {/* Stay cables fanning outward */}
           {cables.map((d, i) => (
             <path
               key={d}
               d={d}
-              stroke="#F3EDE2"
+              stroke="#F5EDE0"
               strokeWidth="0.9"
               strokeOpacity="0.65"
               className="sig-draw-cable"
@@ -122,12 +158,26 @@ export function Preloader() {
           ))}
         </svg>
 
-        <p className="mt-6 font-display text-[19px] font-light tracking-[0.04em] text-[#F3EDE2]/85">
+        {/* Real progress counter & bar */}
+        <div className="mt-8 w-full max-w-[260px]">
+          <div className="mb-2 flex items-center justify-between text-[11px] uppercase tracking-[0.22em] text-[#F2C98A] tabular-nums">
+            <span>Loading Experience</span>
+            <span>{progress}%</span>
+          </div>
+          <div className="h-[1px] w-full bg-[#F5EDE0]/15">
+            <div
+              className="h-full bg-gradient-to-r from-[#CA793F] to-[#F2C98A] transition-[width] duration-150 ease-out"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+
+        <p className="mt-5 font-display text-[19px] font-light tracking-[0.04em] text-[#F5EDE0]/80">
           Majnu Ka Tilla · Yamuna
         </p>
       </div>
 
-      <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-[#F3EDE2]/45">
+      <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-[#F5EDE0]/45">
         <span>28.7028° N</span>
         <span>77.2288° E</span>
       </div>

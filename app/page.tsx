@@ -3,6 +3,8 @@ import { createPageMetadata } from "@/lib/seo/metadata";
 import { getRestaurantJsonLd } from "@/lib/seo/structured-data";
 import { HeroSlideshow } from "@/components/home/HeroSlideshow";
 import { EssenceScroll } from "@/components/home/EssenceScroll";
+import { CafeLensPortal } from "@/components/home/CafeLensPortal";
+import { ScrollProgressRail } from "@/components/home/ScrollProgressRail";
 import { DayToNightSection } from "@/components/home/DayToNightSection";
 import { ChapterAlternating } from "@/components/home/ChapterAlternating";
 import { SignatureDishesHorizontal } from "@/components/home/SignatureDishesHorizontal";
@@ -39,9 +41,12 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
+      <ScrollProgressRail />
+
       <div className="relative w-full bg-[#061222]">
         <HeroSlideshow />
         <EssenceScroll />
+        <CafeLensPortal />
         <DayToNightSection />
 
         <ChapterAlternating

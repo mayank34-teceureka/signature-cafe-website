@@ -71,7 +71,7 @@ export function ChapterAlternating({
         const rect = el.getBoundingClientRect();
         const vh = window.innerHeight || 800;
         const norm = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
-        setParallax(Math.max(-24, Math.min(24, norm * -20)));
+        setParallax(Math.max(-36, Math.min(36, norm * -32)));
       });
     };
 
@@ -119,13 +119,13 @@ export function ChapterAlternating({
               : "none",
           }}
         >
-          <Image
+            <Image
             src={image}
             alt={imageAlt}
             fill
             loading="lazy"
             sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover object-center"
+            className="object-cover object-center transition-transform duration-1000 ease-out hover:scale-105"
           />
         </div>
       </div>
