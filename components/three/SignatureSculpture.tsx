@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Float, Lightformer } from "@react-three/drei";
 import { useMotion } from "@/components/motion/MotionProvider";
+import { HairlineBridge } from "@/components/ui/HairlineBridge";
 
 /**
  * High-resolution photorealistic brushed-gold 3D architectural sculpture:
@@ -134,7 +135,15 @@ export function SignatureSculpture({ className = "" }: SignatureSculptureProps) 
   const { motionEnabled } = useMotion();
   const [visible, setVisible] = useState(false);
   const [webglOk, setWebglOk] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
   const wrapRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener("resize", check, { passive: true });
+    return () => window.removeEventListener("resize", check);
+  }, []);
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -162,9 +171,15 @@ export function SignatureSculpture({ className = "" }: SignatureSculptureProps) 
       <div
         ref={wrapRef}
         aria-hidden="true"
-        className={`relative flex items-center justify-center ${className}`}
+        className={`relative flex items-center justify-center px-4 ${className}`}
       >
-        <div className="h-[1px] w-28 bg-[#C9A24B]/60" />
+        <HairlineBridge
+          drawProgress={1}
+          strokeColor="#F3EDE2"
+          accentColor="#E8A54B"
+          showAnnotations
+          className="w-full max-w-[380px] opacity-80"
+        />
       </div>
     );
   }
@@ -173,9 +188,13 @@ export function SignatureSculpture({ className = "" }: SignatureSculptureProps) 
     <div ref={wrapRef} aria-hidden="true" className={`relative ${className}`}>
       {visible && (
         <Canvas
-          dpr={[1, 2]}
-          camera={{ position: [0, 0.2, 5.8], fov: 36 }}
-          gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
+          dpr={isMobile ? [1, 1.5] : [1, 2]}
+          camera={{ position: [0, 0.2, isMobile ? 6.6 : 5.8], fov: 36 }}
+          gl={{
+            alpha: true,
+            antialias: true,
+            powerPreference: isMobile ? "default" : "high-performance",
+          }}
           className="pointer-events-none h-full w-full"
           onCreated={({ gl }) => {
             gl.toneMapping = THREE.ACESFilmicToneMapping;

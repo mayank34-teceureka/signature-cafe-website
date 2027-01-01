@@ -187,6 +187,96 @@
   animation: sigBokehTwinkle var(--twinkle-dur, 4.6s) ease-in-out var(--twinkle-delay, 0s) infinite;
 }
 
+/* Smooth GPU-only kitchen marquee — pauses cleanly on hover/touch */
+@keyframes sigMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.sig-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: sigMarquee 36s linear infinite;
+}
+
+@media (max-width: 767px) {
+  .sig-marquee-track {
+    animation-duration: 28s;
+  }
+}
+
+.sig-marquee-wrap:hover .sig-marquee-track,
+.sig-marquee-wrap:active .sig-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Subtle breathing lantern warmth */
+@keyframes sigLanternBreath {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, -10px, 0) scale(1.06);
+  }
+}
+
+.sig-lantern-breath {
+  animation: sigLanternBreath 7.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Subtle live open indicator ring */
+@keyframes sigPulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.sig-live-ring {
+  animation: sigPulseRing 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* Clean touch scrolling without harsh scrollbar chrome */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide native pointer gently on desktop fine-pointer when CustomCursor is active */
+@media (hover: hover) and (pointer: fine) {
+  .has-custom-cursor,
+  .has-custom-cursor a,
+  .has-custom-cursor button,
+  .has-custom-cursor [role="tab"] {
+    cursor: none;
+  }
+  .has-custom-cursor input,
+  .has-custom-cursor textarea,
+  .has-custom-cursor select {
+    cursor: auto;
+  }
+}
+
 /* Reduced motion — respects OS setting AND explicit footer toggle */
 @media (prefers-reduced-motion: reduce) {
   html {

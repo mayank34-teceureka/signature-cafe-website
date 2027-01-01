@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { useMotion } from "@/components/motion/MotionProvider";
 import { CableLink } from "@/components/ui/CableLink";
+import { clamp01, lerpNum, useScrollFrame } from "@/lib/useScrollProgress";
 
 const PHASES = [
   {
     clock: "08:00",
     label: "Morning",
+    targetP: 0.08,
     headline: "Coffee, butter tea & quiet WiFi.",
     body: "All-day Tibetan breakfast on sunlit marble before Majnu Ka Tilla wakes up. Work-friendly booths indoors and crisp river air outside.",
     image: "/images/chapter-rooftop.png",
@@ -19,6 +21,7 @@ const PHASES = [
   {
     clock: "15:00",
     label: "Afternoon",
+    targetP: 0.5,
     headline: "Kothey momos, sushi & cold coffee.",
     body: "One table, every craving. Share pan-seared momos, veg sushi, smash burgers, pasta and wood-fired pizza across an unhurried afternoon.",
     image: "/images/hero-poster.png",
@@ -29,6 +32,7 @@ const PHASES = [
   {
     clock: "20:00",
     label: "Night",
+    targetP: 0.94,
     headline: "Fondue under the lit bridge.",
     body: "Fairy lights switch on overhead, blue velvet booths glow inside, and warm cheese fondue arrives as the Yamuna turns dark below.",
     image: "/images/conversion-night.png",
@@ -41,172 +45,283 @@ const PHASES = [
 const FAIRY_LIGHTS = Array.from({ length: 13 }, (_, i) => {
   const t = i / 12;
   const x = 6 + t * 88;
-  // Gentle catenary sag
   const y = 12 + Math.sin(t * Math.PI) * 34;
   return { x, y, i };
 });
 
-function lerp(a: number, b: number, t: number): number {
-  return a + (b - a) * t;
-}
-
 function lerpColor(c1: [number, number, number], c2: [number, number, number], t: number): string {
-  const r = Math.round(lerp(c1[0], c2[0], t));
-  const g = Math.round(lerp(c1[1], c2[1], t));
-  const b = Math.round(lerp(c1[2], c2[2], t));
+  const r = Math.round(lerpNum(c1[0], c2[0], t));
+  const g = Math.round(lerpNum(c1[1], c2[1], t));
+  const b = Math.round(lerpNum(c1[2], c2[2], t));
   return `rgb(${r}, ${g}, ${b})`;
 }
 
 /**
- * Iconic Moment #2 — Pinned Day-to-Night Section (08:00 -> 22:00).
- * - Desktop: pinned scroll section where:
- *     • Large serif clock ticks continuously 08:00 -> 22:00
- *     • Background interpolates warm cream #F3EDE2 -> lantern amber #E8A54B -> night navy #061222
- *     • Rooftop photo crossfades morning -> sunset -> night
- *     • Fairy lights switch on ONE BY ONE at evening
- *     • Text shifts smoothly (folds in all-day kitchen, work-friendly & evening info!)
- * - Mobile: three clean stacked panels with gentle fades and NO long pin.
+ * Day-to-Night Section (08:00 -> 22:00) — FULL DESKTOP & PHONE PARITY:
+ * - Both desktop (`280vh`) AND phone (`220vh`) feature a pinned sticky stage with:
+ *     • Continuous ticking serif clock (`08:00 -> 22:00`) + subtle vertical drift
+ *     • Continuous cream `#F3EDE2` -> lantern amber `#E8A54B` -> night navy `#061222` morph
+ *     • Smooth morning -> sunset -> night photo crossfade
+ *     • All 13 catenary fairy lights switching on ONE BY ONE
+ *     • Hairline bottom amber `scaleX` progress bar
+ * - Phone ALSO keeps tappable Morning / Afternoon / Night quick-jump tabs that scroll
+ *   smoothly right to that exact phase!
+ * - Zero per-frame React re-renders (direct-DOM ref writes in `useScrollFrame`).
  */
 export function DayToNightSection() {
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const stickyRef = useRef<HTMLDivElement | null>(null);
+  const clockRef = useRef<HTMLParagraphElement | null>(null);
+  const sunsetRef = useRef<HTMLDivElement | null>(null);
+  const nightRef = useRef<HTMLDivElement | null>(null);
+  const barRef = useRef<HTMLDivElement | null>(null);
+  const bulbGlowRefs = useRef<(SVGCircleElement | null)[]>([]);
+  const bulbCoreRefs = useRef<(SVGCircleElement | null)[]>([]);
+  const stringPathRef = useRef<SVGPathElement | null>(null);
+  const lastPhaseRef = useRef(0);
+
   const { motionEnabled } = useMotion();
-  const [p, setP] = useState(0);
+  const [phaseIdx, setPhaseIdx] = useState(0);
 
-  useEffect(() => {
-    let raf = 0;
-    const update = () => {
-      const el = wrapRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const total = el.offsetHeight - window.innerHeight;
-      if (total <= 0) {
-        setP(0);
-        return;
+  useScrollFrame((vh, isMobile) => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const total = el.offsetHeight - vh;
+    if (total <= 0) return;
+
+    const p = clamp01(-rect.top / total);
+    const isDark = p > 0.62;
+
+    const cream: [number, number, number] = [243, 237, 226];
+    const amber: [number, number, number] = [232, 165, 75];
+    const navy: [number, number, number] = [6, 18, 34];
+    const bgColor =
+      p < 0.5 ? lerpColor(cream, amber, p / 0.5) : lerpColor(amber, navy, (p - 0.5) / 0.5);
+
+    if (stickyRef.current) {
+      stickyRef.current.style.backgroundColor = bgColor;
+      stickyRef.current.style.color = isDark ? "#F3EDE2" : "#14202E";
+    }
+
+    if (clockRef.current) {
+      const minutes = Math.round(480 + p * (1320 - 480));
+      const hh = String(Math.floor(minutes / 60)).padStart(2, "0");
+      const mm = String(Math.floor((minutes % 60) / 5) * 5).padStart(2, "0");
+      clockRef.current.textContent = `${hh}:${mm}`;
+      if (motionEnabled) {
+        const drift = isMobile ? -8 : -18;
+        clockRef.current.style.transform = `translate3d(0, ${(p * drift).toFixed(1)}px, 0)`;
       }
-      setP(Math.max(0, Math.min(1, -rect.top / total)));
-    };
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
+    }
 
-  // Clock: 08:00 (480 min) -> 22:00 (1320 min)
-  const minutes = Math.round(480 + p * (1320 - 480));
-  const hh = String(Math.floor(minutes / 60)).padStart(2, "0");
-  const mm = String(Math.floor((minutes % 60) / 5) * 5).padStart(2, "0");
-  const clockStr = `${hh}:${mm}`;
+    if (sunsetRef.current) {
+      sunsetRef.current.style.opacity = clamp01((p - 0.24) / 0.22).toFixed(3);
+    }
+    if (nightRef.current) {
+      nightRef.current.style.opacity = clamp01((p - 0.6) / 0.22).toFixed(3);
+    }
+    if (barRef.current) {
+      barRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
+    }
+    if (stringPathRef.current) {
+      stringPathRef.current.setAttribute("stroke", isDark ? "#F3EDE2" : "#14202E");
+      stringPathRef.current.setAttribute("stroke-opacity", isDark ? "0.28" : "0.14");
+    }
 
-  // Background interpolation: #F3EDE2 (243,237,226) -> #E8A54B (232,165,75) -> #061222 (6,18,34)
-  const cream: [number, number, number] = [243, 237, 226];
-  const amber: [number, number, number] = [232, 165, 75];
-  const navy: [number, number, number] = [6, 18, 34];
+    FAIRY_LIGHTS.forEach((bulb) => {
+      const threshold = 0.58 + (bulb.i / FAIRY_LIGHTS.length) * 0.34;
+      const on = p >= threshold;
+      const glow = bulbGlowRefs.current[bulb.i];
+      const core = bulbCoreRefs.current[bulb.i];
+      if (glow) {
+        glow.setAttribute("opacity", on ? "0.34" : "0");
+        glow.setAttribute("r", on ? (isMobile ? "2.4" : "2.0") : "0.55");
+      }
+      if (core) {
+        core.setAttribute("fill", on ? "#FFE4A6" : isDark ? "#7E97A6" : "#14202E");
+        core.setAttribute("opacity", on ? "1" : "0.22");
+      }
+    });
 
-  const bgColor =
-    p < 0.5 ? lerpColor(cream, amber, p / 0.5) : lerpColor(amber, navy, (p - 0.5) / 0.5);
-  const isDark = p > 0.62;
-  const textColor = isDark ? "#F3EDE2" : "#14202E";
-  const mutedColor = isDark ? "rgba(243,237,226,0.72)" : "rgba(20,32,46,0.72)";
+    const nextIdx = p < 0.36 ? 0 : p < 0.7 ? 1 : 2;
+    if (nextIdx !== lastPhaseRef.current) {
+      lastPhaseRef.current = nextIdx;
+      setPhaseIdx(nextIdx);
+    }
+  });
 
-  // Photo crossfades
-  const alphaSunset = Math.max(0, Math.min(1, (p - 0.25) / 0.22));
-  const alphaNight = Math.max(0, Math.min(1, (p - 0.62) / 0.22));
+  const jumpToPhase = (targetP: number) => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const total = Math.max(0, el.offsetHeight - window.innerHeight);
+    window.scrollTo({
+      top: top + total * targetP,
+      behavior: motionEnabled ? "smooth" : "auto",
+    });
+  };
 
-  // Fairy lights start turning on one by one around 17:30 (p ~ 0.62 -> 0.94)
-  const phaseIdx = p < 0.36 ? 0 : p < 0.7 ? 1 : 2;
   const currentPhase = PHASES[phaseIdx];
+  const isDarkPhase = phaseIdx === 2;
 
   return (
-    <section aria-label="Day to night at Signature Cafe Delhi" className="w-full">
-      {/* Desktop pinned scroll experience */}
-      <div ref={wrapRef} className="relative hidden md:block md:h-[290vh]">
+    <section
+      id="day-to-night"
+      aria-label="Day to night at Signature Cafe Delhi"
+      className="w-full"
+    >
+      <div ref={wrapRef} className="relative h-[220vh] md:h-[280vh]">
         <div
-          className="sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden px-6 py-8 transition-colors duration-200"
-          style={{ backgroundColor: bgColor, color: textColor }}
+          ref={stickyRef}
+          className="sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden px-4 pb-6 pt-16 md:px-6 md:py-8"
+          style={{ backgroundColor: "#F3EDE2", color: "#14202E" }}
         >
-          {/* Catenary fairy lights switching on ONE BY ONE at night */}
+          {/* Catenary fairy lights switching on ONE BY ONE on both phone & desktop */}
           <svg
             viewBox="0 0 100 58"
             preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[120px] w-full"
+            className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[76px] w-full md:h-[120px]"
             aria-hidden="true"
           >
             <path
+              ref={stringPathRef}
               d="M 0 12 Q 50 56 100 12"
               fill="none"
-              stroke={isDark ? "#F3EDE2" : "#14202E"}
-              strokeOpacity={isDark ? 0.28 : 0.14}
-              strokeWidth="0.22"
+              stroke="#14202E"
+              strokeOpacity={0.14}
+              strokeWidth="0.28"
             />
-            {FAIRY_LIGHTS.map((bulb) => {
-              const threshold = 0.6 + (bulb.i / FAIRY_LIGHTS.length) * 0.32;
-              const on = p >= threshold;
-              return (
-                <g key={bulb.i}>
-                  <circle
-                    cx={bulb.x}
-                    cy={bulb.y}
-                    r={on ? 1.85 : 0.55}
-                    fill="#E8A54B"
-                    opacity={on ? 0.26 : 0}
-                    style={{ transition: "opacity 420ms ease, r 420ms ease" }}
-                  />
-                  <circle
-                    cx={bulb.x}
-                    cy={bulb.y}
-                    r="0.62"
-                    fill={on ? "#FFE4A6" : isDark ? "#7E97A6" : "#14202E"}
-                    opacity={on ? 1 : 0.22}
-                    style={{ transition: "opacity 360ms ease, fill 360ms ease" }}
-                  />
-                </g>
-              );
-            })}
+            {FAIRY_LIGHTS.map((bulb) => (
+              <g key={bulb.i}>
+                <circle
+                  ref={(el) => {
+                    bulbGlowRefs.current[bulb.i] = el;
+                  }}
+                  cx={bulb.x}
+                  cy={bulb.y}
+                  r={0.55}
+                  fill="#E8A54B"
+                  opacity={0}
+                  style={{ transition: "opacity 400ms ease, r 400ms ease" }}
+                />
+                <circle
+                  ref={(el) => {
+                    bulbCoreRefs.current[bulb.i] = el;
+                  }}
+                  cx={bulb.x}
+                  cy={bulb.y}
+                  r={0.72}
+                  fill="#14202E"
+                  opacity={0.22}
+                  style={{ transition: "opacity 340ms ease, fill 340ms ease" }}
+                />
+              </g>
+            ))}
           </svg>
 
-          {/* Top eyebrow */}
-          <div className="relative z-10 flex items-center justify-between pt-8 text-[11px] uppercase tracking-[0.2em]">
-            <span style={{ color: mutedColor }}>Day to night · Daily</span>
-            <span style={{ color: mutedColor }}>{currentPhase.label}</span>
+          {/* Top eyebrow + mobile tappable phase scrubber */}
+          <div className="relative z-10 flex flex-col gap-3 pt-2 md:pt-8">
+            <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] opacity-75 md:text-[11px]">
+              <span>Day to night · Daily</span>
+              <span>{currentPhase.label}</span>
+            </div>
+
+            {/* Quick-jump tabs visible on phone/tablet */}
+            <div
+              role="tablist"
+              aria-label="Jump to time of day"
+              className="grid grid-cols-3 border-b border-current/20 md:hidden"
+            >
+              {PHASES.map((phase, idx) => {
+                const active = idx === phaseIdx;
+                return (
+                  <button
+                    key={phase.clock}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => jumpToPhase(phase.targetP)}
+                    className={`relative min-h-[38px] cursor-pointer text-[10px] uppercase tracking-[0.16em] transition-opacity ${
+                      active ? "font-medium opacity-100" : "opacity-55"
+                    }`}
+                  >
+                    {phase.label}
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-[-1px] h-[2px] origin-center transition-transform duration-300"
+                      style={{
+                        backgroundColor: isDarkPhase ? "#E8A54B" : "#14202E",
+                        transform: active ? "scaleX(1)" : "scaleX(0)",
+                      }}
+                    />
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Middle split: Giant running serif clock + copy left, crossfading rooftop photo right */}
-          <div className="relative z-10 grid flex-1 grid-cols-12 items-center gap-10 py-6">
-            <div className="col-span-5 flex flex-col justify-center gap-6">
+          {/* Responsive split: stacked compactly on phone, 5/7 grid on desktop */}
+          <div className="relative z-10 flex flex-1 flex-col justify-center gap-4 py-3 md:grid md:grid-cols-12 md:items-center md:gap-10 md:py-6">
+            {/* Clock + headline + body */}
+            <div className="flex flex-col justify-center gap-2 md:col-span-5 md:gap-6">
               <p
-                className="font-display text-[clamp(4.4rem,8.4vw,8.2rem)] font-light leading-[0.88] tabular-nums tracking-[-0.03em] will-change-transform"
-                style={{
-                  transform: motionEnabled
-                    ? `translate3d(0, ${(p * -18).toFixed(1)}px, 0)`
-                    : "none",
-                }}
+                ref={clockRef}
+                className="font-display text-[clamp(3.1rem,11vw,8.2rem)] font-light leading-[0.88] tabular-nums tracking-[-0.03em] will-change-transform"
                 aria-live="off"
               >
-                {clockStr}
+                08:00
               </p>
 
-              <div className="min-h-[170px] max-w-[420px]">
-                <h2 className="font-display text-[clamp(1.9rem,3vw,2.7rem)] font-light leading-[1.1]">
+              {/* Crossfading photo sits right below clock on phone, right column on desktop */}
+              <div className="relative my-2 aspect-[4/3] w-full overflow-hidden bg-[#061222] md:hidden">
+                <Image
+                  src={PHASES[0].image}
+                  alt={PHASES[0].alt}
+                  fill
+                  loading="eager"
+                  sizes="100vw"
+                  className="object-cover object-center"
+                />
+                <div
+                  className="absolute inset-0 transition-opacity duration-500"
+                  style={{ opacity: phaseIdx >= 1 ? 1 : 0 }}
+                >
+                  <Image
+                    src={PHASES[1].image}
+                    alt={PHASES[1].alt}
+                    fill
+                    loading="eager"
+                    sizes="100vw"
+                    className="object-cover object-center"
+                  />
+                </div>
+                <div
+                  className="absolute inset-0 transition-opacity duration-500"
+                  style={{ opacity: phaseIdx === 2 ? 1 : 0 }}
+                >
+                  <Image
+                    src={PHASES[2].image}
+                    alt={PHASES[2].alt}
+                    fill
+                    loading="eager"
+                    sizes="100vw"
+                    className="object-cover object-center"
+                  />
+                </div>
+              </div>
+
+              <div className="min-h-[120px] max-w-[420px] md:min-h-[170px]">
+                <h2 className="font-display text-[clamp(1.6rem,5.5vw,2.7rem)] font-light leading-[1.1]">
                   {currentPhase.headline}
                 </h2>
-                <p
-                  className="mt-4 text-[15px] leading-[1.65]"
-                  style={{ color: mutedColor }}
-                >
+                <p className="mt-2 text-[14px] leading-[1.58] opacity-80 md:mt-4 md:text-[15px] md:leading-[1.65]">
                   {currentPhase.body}
                 </p>
-                <div className="mt-6">
+                <div className="mt-3 md:mt-6">
                   <CableLink
                     href={currentPhase.href}
-                    tone={isDark ? "light" : "dark"}
+                    tone={isDarkPhase ? "light" : "dark"}
                   >
                     {currentPhase.cta}
                   </CableLink>
@@ -214,7 +329,8 @@ export function DayToNightSection() {
               </div>
             </div>
 
-            <div className="relative col-span-7 h-[64vh] w-full overflow-hidden bg-[#061222]">
+            {/* Desktop crossfading rooftop photo */}
+            <div className="relative hidden h-[64vh] w-full overflow-hidden bg-[#061222] md:col-span-7 md:block">
               <Image
                 src={PHASES[0].image}
                 alt={PHASES[0].alt}
@@ -224,8 +340,9 @@ export function DayToNightSection() {
                 className="object-cover object-center"
               />
               <div
-                className="absolute inset-0 transition-opacity duration-300"
-                style={{ opacity: alphaSunset }}
+                ref={sunsetRef}
+                className="absolute inset-0 will-change-[opacity]"
+                style={{ opacity: 0 }}
               >
                 <Image
                   src={PHASES[1].image}
@@ -237,8 +354,9 @@ export function DayToNightSection() {
                 />
               </div>
               <div
-                className="absolute inset-0 transition-opacity duration-300"
-                style={{ opacity: alphaNight }}
+                ref={nightRef}
+                className="absolute inset-0 will-change-[opacity]"
+                style={{ opacity: 0 }}
               >
                 <Image
                   src={PHASES[2].image}
@@ -252,65 +370,15 @@ export function DayToNightSection() {
             </div>
           </div>
 
-          {/* Bottom hairline progress */}
-          <div className="relative z-10 h-px w-full bg-current/15">
+          {/* Bottom hairline progress bar (visible on phone & desktop) */}
+          <div className="relative z-10 mb-14 h-px w-full bg-current/18 md:mb-0">
             <div
-              className="h-full origin-left bg-[#E8A54B]"
-              style={{
-                transform: `scaleX(${(motionEnabled ? p : 0.5).toFixed(4)})`,
-              }}
+              ref={barRef}
+              className="h-full origin-left bg-[#E8A54B] will-change-transform"
+              style={{ transform: "scaleX(0)" }}
             />
           </div>
         </div>
-      </div>
-
-      {/* Mobile: 3 clean stacked panels, gentle fades, NO long pin */}
-      <div className="md:hidden">
-        {PHASES.map((phase, idx) => {
-          const darkPanel = idx === 2;
-          const amberPanel = idx === 1;
-          const bg = darkPanel ? "#061222" : amberPanel ? "#E8A54B" : "#F3EDE2";
-          const fg = darkPanel ? "#F3EDE2" : "#14202E";
-          return (
-            <article
-              key={phase.clock}
-              className="w-full px-4 py-12"
-              style={{ backgroundColor: bg, color: fg }}
-            >
-              <div className="mb-4 flex items-baseline justify-between">
-                <span className="font-display text-[44px] font-light leading-none tabular-nums">
-                  {phase.clock}
-                </span>
-                <span className="text-[11px] uppercase tracking-[0.2em] opacity-75">
-                  {phase.label}
-                </span>
-              </div>
-
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#061222]">
-                <Image
-                  src={phase.image}
-                  alt={phase.alt}
-                  fill
-                  loading="lazy"
-                  sizes="100vw"
-                  className="object-cover object-center"
-                />
-              </div>
-
-              <h2 className="mt-6 font-display text-[28px] font-light leading-[1.12]">
-                {phase.headline}
-              </h2>
-              <p className="mt-2.5 text-[15px] leading-[1.6] opacity-80">
-                {phase.body}
-              </p>
-              <div className="mt-4">
-                <CableLink href={phase.href} tone={darkPanel ? "light" : "dark"}>
-                  {phase.cta}
-                </CableLink>
-              </div>
-            </article>
-          );
-        })}
       </div>
     </section>
   );

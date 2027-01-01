@@ -77,22 +77,30 @@ export function Header() {
         onFocusCapture={() => setHidden(false)}
       >
         <div className="mx-auto flex h-[68px] w-full items-center justify-between px-4 md:h-[76px] md:px-6">
-          {/* Logo Left */}
+          {/* Logo Left — hides softly over Beat 1 hero on `/` so only ONE monumental logo shows */}
           <Link
             href="/"
             aria-label={`${SITE.name} — Home`}
-            className="inline-flex min-h-[44px] items-center"
+            aria-hidden={isHome && !scrolled && !exploreOpen}
+            tabIndex={isHome && !scrolled && !exploreOpen ? -1 : 0}
+            className={[
+              "inline-flex min-h-[44px] items-center transition-opacity duration-350 ease-[cubic-bezier(0.16,1,0.3,1)]",
+              isHome && !scrolled && !exploreOpen
+                ? "pointer-events-none opacity-0"
+                : "opacity-100",
+            ].join(" ")}
           >
             <SignatureWordmark variant="compact" tone="light" />
           </Link>
 
           {/* Right: ONE Explore button + ONE slightly magnetic Reserve button */}
-          <div className="flex items-center gap-6 md:gap-8">
+          <div className="flex shrink-0 items-center gap-5 sm:gap-6 md:gap-8">
             <CableLink
               ref={exploreRef as React.Ref<HTMLElement>}
               tone="light"
               onClick={() => setExploreOpen(true)}
               ariaLabel="Open full-screen menu"
+              className="shrink-0 whitespace-nowrap active:scale-[0.97] transition-transform"
             >
               Explore
             </CableLink>
@@ -103,10 +111,12 @@ export function Header() {
               onMouseMove={onMagMove}
               onMouseLeave={() => setMag({ x: 0, y: 0 })}
               style={{
-                transform: motionEnabled ? `translate3d(${mag.x}px, ${mag.y}px, 0)` : "none",
-                transition: "transform 280ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms ease",
+                transform:
+                  motionEnabled && (mag.x !== 0 || mag.y !== 0)
+                    ? `translate3d(${mag.x}px, ${mag.y}px, 0)`
+                    : undefined,
               }}
-              className="cable-link cursor-pointer text-[#E8A54B] hover:text-[#F3EDE2]"
+              className="cable-link shrink-0 whitespace-nowrap cursor-pointer text-[#E8A54B] transition-colors duration-200 hover:text-[#F3EDE2] active:scale-[0.97]"
             >
               Reserve
             </button>
