@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --night: #061222;
-  --night-deep: #061222;
-  --cream: #F3EDE2;
-  --amber: #E8A54B;
-  --gold: #E8A54B;
+  --night: #050C16;
+  --night-deep: #050C16;
+  --cream: #F5EDE0;
+  --amber: #F2C98A;
+  --gold: #F2C98A;
+  --terracotta: #CA793F;
   --river: #7E97A6;
-  --wood: #3A2A1E;
+  --wood: #1A110C;
   --ink: #14202E;
 }
 
