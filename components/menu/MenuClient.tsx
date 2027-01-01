@@ -738,8 +738,8 @@ export default function MenuClient({
         }
       `}</style>
 
-      {/* Top Menu Strip (cleared below global fixed Header) */}
-      <header className="border-b border-[#F4EBD9]/15 bg-[#0B1D33] pt-[72px]">
+      {/* Top Menu Strip (cleared below global fixed Header across phone/tablet/desktop) */}
+      <header className="border-b border-[#F3EDE2]/12 bg-[#061222] pt-[68px] md:pt-[76px]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <Link

@@ -136,8 +136,20 @@ export function ChapterAlternating({
           imageRight ? "md:order-1" : "md:order-2"
         }`}
       >
-        <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em]">
+        <div className="flex items-center justify-between gap-4 text-[11px] uppercase tracking-[0.2em]">
           <span className="text-[#7E97A6]">{eyebrow}</span>
+          <span
+            aria-hidden="true"
+            className="h-px flex-1 origin-left bg-[#E8A54B]/45"
+            style={{
+              transform: motionEnabled
+                ? entered
+                  ? "scaleX(1)"
+                  : "scaleX(0)"
+                : "scaleX(1)",
+              transition: "transform 1150ms cubic-bezier(0.16,1,0.3,1) 180ms",
+            }}
+          />
           <span className="text-[#E8A54B] tabular-nums">{`${index} / 03`}</span>
         </div>
 

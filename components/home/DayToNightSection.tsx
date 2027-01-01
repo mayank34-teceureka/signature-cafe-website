@@ -182,7 +182,12 @@ export function DayToNightSection() {
           <div className="relative z-10 grid flex-1 grid-cols-12 items-center gap-10 py-6">
             <div className="col-span-5 flex flex-col justify-center gap-6">
               <p
-                className="font-display text-[clamp(4.4rem,8.4vw,8.2rem)] font-light leading-[0.88] tabular-nums tracking-[-0.03em]"
+                className="font-display text-[clamp(4.4rem,8.4vw,8.2rem)] font-light leading-[0.88] tabular-nums tracking-[-0.03em] will-change-transform"
+                style={{
+                  transform: motionEnabled
+                    ? `translate3d(0, ${(p * -18).toFixed(1)}px, 0)`
+                    : "none",
+                }}
                 aria-live="off"
               >
                 {clockStr}

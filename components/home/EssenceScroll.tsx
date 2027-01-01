@@ -64,6 +64,10 @@ export function EssenceScroll() {
         <p
           id="essence-heading"
           className="mb-8 text-[11px] uppercase tracking-[0.22em] text-[#7E97A6]"
+          style={{
+            letterSpacing: motionEnabled ? `${(0.14 + progress * 0.14).toFixed(3)}em` : "0.22em",
+            opacity: motionEnabled ? Math.max(0.4, progress * 1.2) : 1,
+          }}
         >
           Signature Cafe · Majnu Ka Tilla
         </p>
@@ -85,6 +89,14 @@ export function EssenceScroll() {
             );
           })}
         </p>
+
+        {/* Scroll-drawn expanding bridge-cable rule */}
+        <div aria-hidden="true" className="mt-12 h-px w-full bg-[#14202E]/10">
+          <div
+            className="h-full origin-left bg-[#E8A54B]"
+            style={{ transform: `scaleX(${(motionEnabled ? progress : 1).toFixed(4)})` }}
+          />
+        </div>
       </div>
     </section>
   );

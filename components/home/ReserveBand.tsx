@@ -88,6 +88,18 @@ export function ReserveBand() {
       />
 
       <div className="relative z-10 mx-auto flex max-w-[780px] flex-col items-center text-center">
+        <div
+          aria-hidden="true"
+          className="mb-5 h-px w-16 origin-center bg-[#E8A54B]"
+          style={{
+            transform: motionEnabled
+              ? entered
+                ? "scaleX(1)"
+                : "scaleX(0)"
+              : "scaleX(1)",
+            transition: "transform 950ms cubic-bezier(0.16,1,0.3,1)",
+          }}
+        />
         <p className="text-[11px] uppercase tracking-[0.22em] text-[#E8A54B]">
           Open daily · {SITE.hours.display}
         </p>

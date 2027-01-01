@@ -167,7 +167,7 @@ export function SignatureDishesHorizontal() {
           {/* Horizontal strip sliding smoothly on scroll */}
           <div className="relative flex w-full items-center overflow-hidden py-6">
             <div
-              className="flex items-stretch gap-8 px-[10vw] will-change-transform"
+              className="flex items-stretch gap-6 px-[8vw] will-change-transform lg:gap-8 lg:px-[10vw]"
               style={{
                 transform: motionEnabled
                   ? `translate3d(-${(desktopProgress * 72).toFixed(2)}%, 0, 0)`
@@ -178,8 +178,10 @@ export function SignatureDishesHorizontal() {
                 <div
                   key={dish.id}
                   data-cursor="VIEW"
-                  className={`relative h-[50vh] w-[30vw] min-w-[340px] max-w-[460px] shrink-0 overflow-hidden bg-[#0D1E34] transition-opacity duration-500 ${
-                    idx === desktopIdx ? "opacity-100" : "opacity-55"
+                  className={`relative h-[46vh] w-[38vw] min-w-[260px] max-w-[460px] shrink-0 overflow-hidden bg-[#0D1E34] transition-all duration-500 lg:h-[50vh] lg:w-[30vw] lg:min-w-[340px] ${
+                    idx === desktopIdx
+                      ? "opacity-100 scale-100"
+                      : "opacity-50 scale-[0.95]"
                   }`}
                 >
                   {dish.image ? (
