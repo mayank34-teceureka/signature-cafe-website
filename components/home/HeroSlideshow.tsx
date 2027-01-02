@@ -181,7 +181,7 @@ export function HeroSlideshow() {
       {/* Beat 1: Plain flat #061222 Night Navy field with single hero logo & quiet HairlineBridge */}
       <section
         aria-label="Signature Cafe Delhi"
-        className="relative flex h-[100svh] min-h-[580px] w-full flex-col justify-between overflow-hidden bg-[#061222] px-4 pb-6 pt-[92px] text-[#F3EDE2] sm:px-6 sm:pt-[104px] md:pb-7 md:pt-[110px]"
+        className="sig-shader-dusk relative flex h-[100svh] min-h-[580px] w-full flex-col justify-between overflow-hidden bg-[#061222] px-4 pb-6 pt-[92px] text-[#F3EDE2] sm:px-6 sm:pt-[104px] md:pb-7 md:pt-[110px]"
       >
         {/* Soft breathing warm dusk horizon glow */}
         <div
@@ -340,7 +340,7 @@ export function HeroSlideshow() {
                     aria-selected={isCurrent}
                     aria-label={`View ${slide.label}`}
                     onClick={() => setActive(idx)}
-                    className="group flex min-h-[36px] cursor-pointer items-center px-1"
+                    className="group flex min-h-[44px] cursor-pointer items-center px-1"
                   >
                     <span
                       className={`block h-[2px] transition-all duration-500 ${

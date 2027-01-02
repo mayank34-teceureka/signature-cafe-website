@@ -9,6 +9,7 @@ import { useMotion } from "@/components/motion/MotionProvider";
 import { CableLink } from "@/components/ui/CableLink";
 import { SignatureWordmark } from "@/components/ui/SignatureWordmark";
 import { ExploreOverlay } from "@/components/layout/ExploreOverlay";
+import { LiquidGlassSurface } from "@/components/ui/liquid-glass/LiquidGlassSurface";
 
 /**
  * Clean Minimal Header (redesign spec):
@@ -68,15 +69,24 @@ export function Header() {
     <>
       <header
         className={[
-          "fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color,backdrop-filter] duration-350 ease-[cubic-bezier(0.16,1,0.3,1)]",
+          "fixed inset-x-0 top-0 z-50 transition-transform duration-350 ease-[cubic-bezier(0.16,1,0.3,1)]",
           hidden && !exploreOpen && !reserveOpen ? "-translate-y-full" : "translate-y-0",
-          scrolled
-            ? "border-b border-[#F3EDE2]/12 bg-[#061222]/84 backdrop-blur-md"
-            : "border-b border-transparent bg-gradient-to-b from-[#061222]/60 to-transparent",
         ].join(" ")}
         onFocusCapture={() => setHidden(false)}
       >
-        <div className="mx-auto flex h-[68px] w-full items-center justify-between px-4 md:h-[76px] md:px-6">
+        <LiquidGlassSurface
+          active={scrolled}
+          intensity="medium"
+          borderSides="bottom"
+          className={scrolled ? "" : "bg-gradient-to-b from-[#061222]/60 to-transparent"}
+        >
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 top-0 h-px transition-opacity duration-300 ${
+            scrolled ? "bg-[#F3EDE2]/18 opacity-100" : "opacity-0"
+          }`}
+        />
+        <div className="mx-auto flex h-[64px] w-full items-center justify-between px-5 md:h-[76px] md:px-6">
           {/* Logo Left — hides softly over Beat 1 hero on `/` so only ONE monumental logo shows */}
           <Link
             href="/"
@@ -122,6 +132,7 @@ export function Header() {
             </button>
           </div>
         </div>
+        </LiquidGlassSurface>
       </header>
 
       <ExploreOverlay isOpen={exploreOpen} onClose={closeExplore} triggerRef={exploreRef} />

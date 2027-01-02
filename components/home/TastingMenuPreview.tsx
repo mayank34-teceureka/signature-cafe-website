@@ -147,7 +147,7 @@ export function TastingMenuPreview() {
               className="mt-3 font-display text-[clamp(2.3rem,4.6vw,3.9rem)] font-light leading-[1.02] tracking-[-0.02em]"
             >
               A table built for{" "}
-              <em className="italic text-[#B57419]">sharing.</em>
+              <em className="italic text-[#8F570A]">sharing.</em>
             </h2>
           </div>
 

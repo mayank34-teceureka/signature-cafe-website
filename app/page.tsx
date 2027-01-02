@@ -8,6 +8,7 @@ import { BridgeAtmosphereBand } from "@/components/home/BridgeAtmosphereBand";
 import { ChapterAlternating } from "@/components/home/ChapterAlternating";
 import { SignatureDishesHorizontal } from "@/components/home/SignatureDishesHorizontal";
 import { GalleryMosaicSection } from "@/components/home/GalleryMosaicSection";
+import { PhotoFanSection } from "@/components/home/PhotoFanSection";
 import { InstagramReelsShowcase } from "@/components/home/InstagramReelsShowcase";
 import { TastingMenuPreview } from "@/components/home/TastingMenuPreview";
 import { ReserveBand } from "@/components/home/ReserveBand";
@@ -108,6 +109,7 @@ export default function HomePage() {
 
         <SignatureDishesHorizontal />
         <GalleryMosaicSection />
+        <PhotoFanSection />
         <InstagramReelsShowcase />
         <TastingMenuPreview />
         <ReserveBand />

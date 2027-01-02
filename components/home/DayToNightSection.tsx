@@ -32,7 +32,7 @@ const PHASES = [
   {
     clock: "20:00",
     label: "Night",
-    targetP: 0.94,
+    targetP: 0.96,
     headline: "Fondue under the lit bridge.",
     body: "Fairy lights switch on overhead, blue velvet booths glow inside, and warm cheese fondue arrives as the Yamuna turns dark below.",
     image: "/images/conversion-night.png",
@@ -57,16 +57,14 @@ function lerpColor(c1: [number, number, number], c2: [number, number, number], t
 }
 
 /**
- * Day-to-Night Section (08:00 -> 22:00) — FULL DESKTOP & PHONE PARITY:
- * - Both desktop (`280vh`) AND phone (`220vh`) feature a pinned sticky stage with:
- *     • Continuous ticking serif clock (`08:00 -> 22:00`) + subtle vertical drift
- *     • Continuous cream `#F3EDE2` -> lantern amber `#E8A54B` -> night navy `#061222` morph
- *     • Smooth morning -> sunset -> night photo crossfade
+ * Day-to-Night Section (08:00 -> 22:00) — IDENTICAL CHOREOGRAPHY ON PHONE & DESKTOP:
+ * - Both desktop (`280vh`) and phone (`240vh`) run direct-DOM continuous scroll morphing:
+ *     • Continuous ticking serif clock (`08:00 -> 22:00`) + subtle drift
+ *     • Smooth cream `#F3EDE2` -> lantern amber `#E8A54B` -> deep night navy `#061222`
+ *       (reaches full `#061222` cleanly by p = 0.88 so the Night moment glows in true navy!)
+ *     • Continuous crossfading morning -> sunset -> night photography on BOTH mobile & desktop
  *     • All 13 catenary fairy lights switching on ONE BY ONE
- *     • Hairline bottom amber `scaleX` progress bar
- * - Phone ALSO keeps tappable Morning / Afternoon / Night quick-jump tabs that scroll
- *   smoothly right to that exact phase!
- * - Zero per-frame React re-renders (direct-DOM ref writes in `useScrollFrame`).
+ *     • Hairline bottom amber `scaleX` progress bar flush with zero bottom-bar gap!
  */
 export function DayToNightSection() {
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -74,6 +72,8 @@ export function DayToNightSection() {
   const clockRef = useRef<HTMLParagraphElement | null>(null);
   const sunsetRef = useRef<HTMLDivElement | null>(null);
   const nightRef = useRef<HTMLDivElement | null>(null);
+  const sunsetMobileRef = useRef<HTMLDivElement | null>(null);
+  const nightMobileRef = useRef<HTMLDivElement | null>(null);
   const barRef = useRef<HTMLDivElement | null>(null);
   const bulbGlowRefs = useRef<(SVGCircleElement | null)[]>([]);
   const bulbCoreRefs = useRef<(SVGCircleElement | null)[]>([]);
@@ -91,13 +91,16 @@ export function DayToNightSection() {
     if (total <= 0) return;
 
     const p = clamp01(-rect.top / total);
-    const isDark = p > 0.62;
+    const isDark = p > 0.6;
 
+    // Cream -> Amber (0..0.46) -> Full Night Navy #061222 (0.46..0.88)
     const cream: [number, number, number] = [243, 237, 226];
     const amber: [number, number, number] = [232, 165, 75];
     const navy: [number, number, number] = [6, 18, 34];
     const bgColor =
-      p < 0.5 ? lerpColor(cream, amber, p / 0.5) : lerpColor(amber, navy, (p - 0.5) / 0.5);
+      p < 0.46
+        ? lerpColor(cream, amber, clamp01(p / 0.46))
+        : lerpColor(amber, navy, clamp01((p - 0.46) / 0.42));
 
     if (stickyRef.current) {
       stickyRef.current.style.backgroundColor = bgColor;
@@ -110,17 +113,18 @@ export function DayToNightSection() {
       const mm = String(Math.floor((minutes % 60) / 5) * 5).padStart(2, "0");
       clockRef.current.textContent = `${hh}:${mm}`;
       if (motionEnabled) {
-        const drift = isMobile ? -8 : -18;
+        const drift = isMobile ? -10 : -18;
         clockRef.current.style.transform = `translate3d(0, ${(p * drift).toFixed(1)}px, 0)`;
       }
     }
 
-    if (sunsetRef.current) {
-      sunsetRef.current.style.opacity = clamp01((p - 0.24) / 0.22).toFixed(3);
-    }
-    if (nightRef.current) {
-      nightRef.current.style.opacity = clamp01((p - 0.6) / 0.22).toFixed(3);
-    }
+    const sunsetAlpha = clamp01((p - 0.22) / 0.22).toFixed(3);
+    const nightAlpha = clamp01((p - 0.56) / 0.24).toFixed(3);
+    if (sunsetRef.current) sunsetRef.current.style.opacity = sunsetAlpha;
+    if (nightRef.current) nightRef.current.style.opacity = nightAlpha;
+    if (sunsetMobileRef.current) sunsetMobileRef.current.style.opacity = sunsetAlpha;
+    if (nightMobileRef.current) nightMobileRef.current.style.opacity = nightAlpha;
+
     if (barRef.current) {
       barRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
     }
@@ -130,7 +134,7 @@ export function DayToNightSection() {
     }
 
     FAIRY_LIGHTS.forEach((bulb) => {
-      const threshold = 0.58 + (bulb.i / FAIRY_LIGHTS.length) * 0.34;
+      const threshold = 0.54 + (bulb.i / FAIRY_LIGHTS.length) * 0.34;
       const on = p >= threshold;
       const glow = bulbGlowRefs.current[bulb.i];
       const core = bulbCoreRefs.current[bulb.i];
@@ -144,7 +148,7 @@ export function DayToNightSection() {
       }
     });
 
-    const nextIdx = p < 0.36 ? 0 : p < 0.7 ? 1 : 2;
+    const nextIdx = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
     if (nextIdx !== lastPhaseRef.current) {
       lastPhaseRef.current = nextIdx;
       setPhaseIdx(nextIdx);
@@ -171,17 +175,17 @@ export function DayToNightSection() {
       aria-label="Day to night at Signature Cafe Delhi"
       className="w-full"
     >
-      <div ref={wrapRef} className="relative h-[220vh] md:h-[280vh]">
+      <div ref={wrapRef} className="relative h-[240vh] md:h-[280vh]">
         <div
           ref={stickyRef}
-          className="sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden px-4 pb-6 pt-16 md:px-6 md:py-8"
+          className="sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden px-4 pb-6 pt-14 md:px-6 md:py-8"
           style={{ backgroundColor: "#F3EDE2", color: "#14202E" }}
         >
-          {/* Catenary fairy lights switching on ONE BY ONE on both phone & desktop */}
+          {/* Catenary fairy lights switching on ONE BY ONE */}
           <svg
             viewBox="0 0 100 58"
             preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[76px] w-full md:h-[120px]"
+            className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[78px] w-full md:h-[120px]"
             aria-hidden="true"
           >
             <path
@@ -203,7 +207,7 @@ export function DayToNightSection() {
                   r={0.55}
                   fill="#E8A54B"
                   opacity={0}
-                  style={{ transition: "opacity 400ms ease, r 400ms ease" }}
+                  style={{ transition: "opacity 380ms ease, r 380ms ease" }}
                 />
                 <circle
                   ref={(el) => {
@@ -214,20 +218,19 @@ export function DayToNightSection() {
                   r={0.72}
                   fill="#14202E"
                   opacity={0.22}
-                  style={{ transition: "opacity 340ms ease, fill 340ms ease" }}
+                  style={{ transition: "opacity 320ms ease, fill 320ms ease" }}
                 />
               </g>
             ))}
           </svg>
 
-          {/* Top eyebrow + mobile tappable phase scrubber */}
-          <div className="relative z-10 flex flex-col gap-3 pt-2 md:pt-8">
+          {/* Top eyebrow + mobile jump tabs */}
+          <div className="relative z-10 flex flex-col gap-3 pt-4 md:pt-8">
             <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] opacity-75 md:text-[11px]">
               <span>Day to night · Daily</span>
               <span>{currentPhase.label}</span>
             </div>
 
-            {/* Quick-jump tabs visible on phone/tablet */}
             <div
               role="tablist"
               aria-label="Jump to time of day"
@@ -242,7 +245,7 @@ export function DayToNightSection() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => jumpToPhase(phase.targetP)}
-                    className={`relative min-h-[38px] cursor-pointer text-[10px] uppercase tracking-[0.16em] transition-opacity ${
+                    className={`relative min-h-[44px] cursor-pointer text-[10px] uppercase tracking-[0.16em] transition-opacity ${
                       active ? "font-medium opacity-100" : "opacity-55"
                     }`}
                   >
@@ -261,19 +264,18 @@ export function DayToNightSection() {
             </div>
           </div>
 
-          {/* Responsive split: stacked compactly on phone, 5/7 grid on desktop */}
+          {/* Responsive split matching desktop cadence cleanly */}
           <div className="relative z-10 flex flex-1 flex-col justify-center gap-4 py-3 md:grid md:grid-cols-12 md:items-center md:gap-10 md:py-6">
-            {/* Clock + headline + body */}
             <div className="flex flex-col justify-center gap-2 md:col-span-5 md:gap-6">
               <p
                 ref={clockRef}
-                className="font-display text-[clamp(3.1rem,11vw,8.2rem)] font-light leading-[0.88] tabular-nums tracking-[-0.03em] will-change-transform"
+                className="font-display text-[clamp(3.3rem,12vw,8.2rem)] font-light leading-[0.88] tabular-nums tracking-[-0.03em] will-change-transform"
                 aria-live="off"
               >
                 08:00
               </p>
 
-              {/* Crossfading photo sits right below clock on phone, right column on desktop */}
+              {/* Continuous direct-DOM crossfading photo on phone */}
               <div className="relative my-2 aspect-[4/3] w-full overflow-hidden bg-[#061222] md:hidden">
                 <Image
                   src={PHASES[0].image}
@@ -284,8 +286,9 @@ export function DayToNightSection() {
                   className="object-cover object-center"
                 />
                 <div
-                  className="absolute inset-0 transition-opacity duration-500"
-                  style={{ opacity: phaseIdx >= 1 ? 1 : 0 }}
+                  ref={sunsetMobileRef}
+                  className="absolute inset-0 will-change-[opacity]"
+                  style={{ opacity: 0 }}
                 >
                   <Image
                     src={PHASES[1].image}
@@ -297,8 +300,9 @@ export function DayToNightSection() {
                   />
                 </div>
                 <div
-                  className="absolute inset-0 transition-opacity duration-500"
-                  style={{ opacity: phaseIdx === 2 ? 1 : 0 }}
+                  ref={nightMobileRef}
+                  className="absolute inset-0 will-change-[opacity]"
+                  style={{ opacity: 0 }}
                 >
                   <Image
                     src={PHASES[2].image}
@@ -311,14 +315,14 @@ export function DayToNightSection() {
                 </div>
               </div>
 
-              <div className="min-h-[120px] max-w-[420px] md:min-h-[170px]">
-                <h2 className="font-display text-[clamp(1.6rem,5.5vw,2.7rem)] font-light leading-[1.1]">
+              <div className="min-h-[130px] max-w-[420px] md:min-h-[170px]">
+                <h2 className="font-display text-[clamp(1.7rem,5.5vw,2.7rem)] font-light leading-[1.1]">
                   {currentPhase.headline}
                 </h2>
-                <p className="mt-2 text-[14px] leading-[1.58] opacity-80 md:mt-4 md:text-[15px] md:leading-[1.65]">
+                <p className="mt-2 text-[14px] leading-[1.6] opacity-80 md:mt-4 md:text-[15px] md:leading-[1.65]">
                   {currentPhase.body}
                 </p>
-                <div className="mt-3 md:mt-6">
+                <div className="mt-4 md:mt-6">
                   <CableLink
                     href={currentPhase.href}
                     tone={isDarkPhase ? "light" : "dark"}
@@ -370,8 +374,8 @@ export function DayToNightSection() {
             </div>
           </div>
 
-          {/* Bottom hairline progress bar (visible on phone & desktop) */}
-          <div className="relative z-10 mb-14 h-px w-full bg-current/18 md:mb-0">
+          {/* Flush bottom hairline progress bar matching desktop */}
+          <div className="relative z-10 h-px w-full bg-current/18">
             <div
               ref={barRef}
               className="h-full origin-left bg-[#E8A54B] will-change-transform"

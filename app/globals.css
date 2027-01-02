@@ -43,6 +43,8 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
   }
 
   body {
@@ -260,6 +262,42 @@
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Elastic photo pop-in keyframe used on Gallery filter transitions */
+@keyframes sigPlatePopIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 30px, 0) scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Subtle shadergradient-inspired 3-stop Delhi dusk atmospheric wash (pure GPU CSS) */
+@keyframes sigShaderDusk {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.sig-shader-dusk {
+  background-image: linear-gradient(
+    125deg,
+    rgba(6, 18, 34, 0.96) 0%,
+    rgba(19, 43, 71, 0.72) 45%,
+    rgba(232, 165, 75, 0.14) 78%,
+    rgba(6, 18, 34, 0.94) 100%
+  );
+  background-size: 220% 220%;
+  animation: sigShaderDusk 18s ease-in-out infinite;
+  will-change: background-position;
 }
 
 /* Hide native pointer gently on desktop fine-pointer when CustomCursor is active */

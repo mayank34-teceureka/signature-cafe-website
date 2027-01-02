@@ -420,7 +420,7 @@ export function SignatureDishesHorizontal() {
               type="button"
               onClick={() => jumpToMobile(idx)}
               aria-label={`View ${dish.name}`}
-              className="flex min-h-[28px] cursor-pointer items-center py-2"
+              className="flex min-h-[44px] cursor-pointer items-center py-2"
             >
               <span
                 className={`block h-[2px] transition-all duration-300 ${

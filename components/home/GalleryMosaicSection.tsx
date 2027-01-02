@@ -68,38 +68,101 @@ const GALLERY_PORTRAIT: GalleryFrame = {
   ratio: "3/4",
 };
 
+function PopGalleryCard({
+  item,
+  delayMs = 0,
+  tiltDeg = 0,
+  className = "",
+  sizes = "(max-width: 768px) 100vw, 33vw",
+  innerRef,
+}: {
+  item: GalleryFrame;
+  delayMs?: number;
+  tiltDeg?: number;
+  className?: string;
+  sizes?: string;
+  innerRef?: (el: HTMLElement | null) => void;
+}) {
+  const { motionEnabled } = useMotion();
+  const cardRef = useRef<HTMLElement | null>(null);
+  const [popped, setPopped] = useState(false);
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setPopped(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.12 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const aspectClass =
+    item.ratio === "3/4"
+      ? "aspect-[3/4]"
+      : item.ratio === "16/9"
+        ? "aspect-[16/9]"
+        : "aspect-[4/3]";
+
+  return (
+    <figure
+      ref={(el) => {
+        cardRef.current = el;
+        innerRef?.(el);
+      }}
+      data-cursor="VIEW"
+      className={`will-change-transform ${className}`}
+    >
+      <div
+        style={{
+          opacity: popped || !motionEnabled ? 1 : 0,
+          transform: motionEnabled
+            ? popped
+              ? "translate3d(0, 0, 0) scale(1) rotate(0deg)"
+              : `translate3d(0, 36px, 0) scale(0.84) rotate(${tiltDeg}deg)`
+            : "none",
+          transition: motionEnabled
+            ? `opacity 640ms cubic-bezier(0.16,1,0.3,1) ${delayMs}ms, transform 840ms cubic-bezier(0.34,1.56,0.64,1) ${delayMs}ms`
+            : "none",
+        }}
+      >
+        <div className={`relative w-full overflow-hidden bg-[#061222] ${aspectClass}`}>
+          <Image
+            src={item.image}
+            alt={item.alt}
+            fill
+            loading="lazy"
+            sizes={sizes}
+            className="object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.05]"
+          />
+        </div>
+        <figcaption className="mt-2.5 flex justify-between text-[10px] uppercase tracking-[0.18em] text-[#5B7482]">
+          <span>{item.caption}</span>
+          <span>{item.meta}</span>
+        </figcaption>
+      </div>
+    </figure>
+  );
+}
+
 /**
- * Noren Editorial Gallery + 21st.dev `Immersive Scroll Gallery` (id 2025) — FULL DESKTOP & PHONE PARITY:
- * - BOTH desktop (`185vh`) AND phone (`135vh`) get the pinned scroll-expanding `16:9`
- *   twilight centerpiece unveiling `"Blue booths, warm light, open sky."`!
- * - ALL 5 ratio-matched mosaic frames below drift with smooth direct-DOM scroll parallax
- *   on both phone and desktop.
+ * Noren Editorial Gallery + Immersive Scroll Zoom + Elastic Photo-Pop Mosaic:
+ * - Both desktop AND phone share the pinned scroll-expanding `16:9` twilight centerpiece.
+ * - Every single gallery card springs up individually (`scale(0.84) -> scale(1)` with elastic overshoot)
+ *   on scroll AND drifts gently via direct-DOM vertical parallax.
  */
 export function GalleryMosaicSection() {
   const zoomWrapRef = useRef<HTMLDivElement | null>(null);
   const centerImgRef = useRef<HTMLDivElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const sideRefs = useRef<(HTMLElement | null)[]>([]);
-  const gridRef = useRef<HTMLDivElement | null>(null);
-
   const { motionEnabled } = useMotion();
-  const [entered, setEntered] = useState(false);
-
-  useEffect(() => {
-    const el = gridRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setEntered(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.06 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   useScrollFrame((vh, isMobile) => {
     if (!motionEnabled) return;
@@ -110,19 +173,18 @@ export function GalleryMosaicSection() {
       if (total > 0) {
         const p = clamp01(-rect.top / total);
         if (centerImgRef.current) {
-          const startSc = isMobile ? 0.8 : 0.72;
-          const range = isMobile ? 0.24 : 0.34;
+          const startSc = isMobile ? 0.78 : 0.72;
+          const range = isMobile ? 0.28 : 0.34;
           centerImgRef.current.style.transform = `scale(${(startSc + p * range).toFixed(4)})`;
         }
         if (overlayRef.current) {
-          const alpha = clamp01((p - 0.28) / 0.36);
+          const alpha = clamp01((p - 0.26) / 0.36);
           overlayRef.current.style.opacity = alpha.toFixed(3);
           overlayRef.current.style.transform = `translate3d(0, ${((1 - alpha) * 20).toFixed(1)}px, 0)`;
         }
       }
     }
 
-    // Parallax drift on ALL 5 mosaic frames across both desktop and phone
     const amp = isMobile ? 10 : 16;
     sideRefs.current.forEach((node, idx) => {
       if (!node) return;
@@ -138,15 +200,15 @@ export function GalleryMosaicSection() {
     <section
       id="gallery"
       aria-labelledby="gallery-heading"
-      className="relative w-full bg-[#F3EDE2] text-[#14202E]"
+      className="relative w-full overflow-x-clip bg-[#F3EDE2] text-[#14202E]"
     >
       {/* Shared pinned scroll-expanding twilight anchor on BOTH phone & desktop */}
-      <div ref={zoomWrapRef} className="relative h-[135vh] bg-[#061222] md:h-[185vh]">
+      <div ref={zoomWrapRef} className="relative h-[155vh] bg-[#061222] md:h-[185vh]">
         <div className="sticky top-0 flex h-[100svh] w-full items-center justify-center overflow-hidden">
           <div
             ref={centerImgRef}
             className="relative aspect-[16/9] w-[96vw] max-w-[1440px] overflow-hidden bg-[#061222] will-change-transform"
-            style={{ transform: motionEnabled ? "scale(0.8)" : "scale(1)" }}
+            style={{ transform: motionEnabled ? "scale(0.78)" : "scale(1)" }}
           >
             <Image
               src={GALLERY_WIDE.image}
@@ -158,7 +220,7 @@ export function GalleryMosaicSection() {
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#061222]/80 via-[#061222]/20 to-[#061222]/40"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#061222]/80 via-[#061222]/22 to-[#061222]/40"
             />
           </div>
 
@@ -167,12 +229,12 @@ export function GalleryMosaicSection() {
             className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-5 text-center text-[#F3EDE2]"
             style={{ opacity: motionEnabled ? 0 : 1 }}
           >
-            <p className="text-[10px] uppercase tracking-[0.26em] text-[#E8A54B] drop-shadow-[0_1px_6px_rgba(6,18,34,0.9)] md:text-[11px]">
+            <p className="text-[10px] uppercase tracking-[0.26em] text-[#E8A54B] drop-shadow-[0_1px_6px_rgba(6,18,34,0.95)] md:text-[11px]">
               Gallery · Inside &amp; Overhead
             </p>
             <h2
               id="gallery-heading"
-              className="mt-3 font-display text-[clamp(2.3rem,6vw,5.4rem)] font-light leading-[0.98] tracking-[-0.02em] drop-shadow-[0_2px_16px_rgba(6,18,34,0.8)] md:mt-4"
+              className="mt-3 font-display text-[clamp(2.35rem,6vw,5.4rem)] font-light leading-[0.98] tracking-[-0.02em] drop-shadow-[0_2px_16px_rgba(6,18,34,0.85)] md:mt-4"
             >
               Blue booths, warm light,{" "}
               <em className="italic text-[#E8A54B]">open sky.</em>
@@ -181,8 +243,8 @@ export function GalleryMosaicSection() {
         </div>
       </div>
 
-      {/* Asymmetric Noren ratio-matched photo gallery (desktop + mobile) */}
-      <div ref={gridRef} className="mx-auto max-w-[1400px] px-4 py-16 md:px-6 md:py-24">
+      {/* Asymmetric Noren photo-pop mosaic (desktop + phone) */}
+      <div className="mx-auto max-w-[1400px] px-4 py-16 md:px-6 md:py-24">
         <div className="mb-10 flex flex-col justify-between gap-4 border-b border-[#14202E]/14 pb-6 sm:flex-row sm:items-end md:mb-14">
           <p className="text-[11px] uppercase tracking-[0.22em] text-[#5B7482]">
             The Gallery · Spaces &amp; Craft
@@ -197,99 +259,56 @@ export function GalleryMosaicSection() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-10">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-10">
           {/* Left 4 cols */}
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:col-span-4 md:grid-cols-1 md:gap-12">
-            {GALLERY_SIDE.slice(0, 2).map((item, idx) => (
-              <figure
-                key={item.id}
-                ref={(el) => {
-                  sideRefs.current[idx] = el;
-                }}
-                data-cursor="VIEW"
-                className="will-change-transform"
-                style={{
-                  opacity: entered || !motionEnabled ? 1 : 0,
-                  transition: `opacity 700ms cubic-bezier(0.16,1,0.3,1) ${idx * 80}ms`,
-                }}
-              >
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#061222]">
-                  <Image
-                    src={item.image}
-                    alt={item.alt}
-                    fill
-                    loading="lazy"
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.04]"
-                  />
-                </div>
-                <figcaption className="mt-2.5 flex justify-between text-[10px] uppercase tracking-[0.18em] text-[#5B7482]">
-                  <span>{item.caption}</span>
-                  <span>{item.meta}</span>
-                </figcaption>
-              </figure>
-            ))}
+          <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 md:col-span-4 md:grid-cols-1 md:gap-12">
+            <PopGalleryCard
+              item={GALLERY_SIDE[0]}
+              delayMs={0}
+              tiltDeg={-2}
+              innerRef={(el) => {
+                sideRefs.current[0] = el;
+              }}
+            />
+            <PopGalleryCard
+              item={GALLERY_SIDE[1]}
+              delayMs={110}
+              tiltDeg={1.6}
+              innerRef={(el) => {
+                sideRefs.current[1] = el;
+              }}
+            />
           </div>
 
           {/* Center 4 cols: Exact 3:4 portrait */}
-          <figure
-            ref={(el) => {
+          <PopGalleryCard
+            item={GALLERY_PORTRAIT}
+            delayMs={140}
+            tiltDeg={-1.4}
+            className="md:col-span-4 md:pt-12"
+            innerRef={(el) => {
               sideRefs.current[2] = el;
             }}
-            data-cursor="VIEW"
-            className="will-change-transform md:col-span-4 md:pt-12"
-            style={{
-              opacity: entered || !motionEnabled ? 1 : 0,
-              transition: "opacity 750ms cubic-bezier(0.16,1,0.3,1) 140ms",
-            }}
-          >
-            <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#061222]">
-              <Image
-                src={GALLERY_PORTRAIT.image}
-                alt={GALLERY_PORTRAIT.alt}
-                fill
-                loading="lazy"
-                sizes="(max-width: 768px) 100vw, 33vw"
-                className="object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.04]"
-              />
-            </div>
-            <figcaption className="mt-2.5 flex justify-between text-[10px] uppercase tracking-[0.18em] text-[#5B7482]">
-              <span>{GALLERY_PORTRAIT.caption}</span>
-              <span>{GALLERY_PORTRAIT.meta}</span>
-            </figcaption>
-          </figure>
+          />
 
           {/* Right 4 cols */}
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:col-span-4 md:grid-cols-1 md:gap-12">
-            {GALLERY_SIDE.slice(2, 4).map((item, idx) => (
-              <figure
-                key={item.id}
-                ref={(el) => {
-                  sideRefs.current[idx + 3] = el;
-                }}
-                data-cursor="VIEW"
-                className="will-change-transform"
-                style={{
-                  opacity: entered || !motionEnabled ? 1 : 0,
-                  transition: `opacity 700ms cubic-bezier(0.16,1,0.3,1) ${180 + idx * 80}ms`,
-                }}
-              >
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#061222]">
-                  <Image
-                    src={item.image}
-                    alt={item.alt}
-                    fill
-                    loading="lazy"
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.04]"
-                  />
-                </div>
-                <figcaption className="mt-2.5 flex justify-between text-[10px] uppercase tracking-[0.18em] text-[#5B7482]">
-                  <span>{item.caption}</span>
-                  <span>{item.meta}</span>
-                </figcaption>
-              </figure>
-            ))}
+          <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 md:col-span-4 md:grid-cols-1 md:gap-12">
+            <PopGalleryCard
+              item={GALLERY_SIDE[2]}
+              delayMs={180}
+              tiltDeg={2}
+              innerRef={(el) => {
+                sideRefs.current[3] = el;
+              }}
+            />
+            <PopGalleryCard
+              item={GALLERY_SIDE[3]}
+              delayMs={240}
+              tiltDeg={-1.6}
+              innerRef={(el) => {
+                sideRefs.current[4] = el;
+              }}
+            />
           </div>
         </div>
       </div>

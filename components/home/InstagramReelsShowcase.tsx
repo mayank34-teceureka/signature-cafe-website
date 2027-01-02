@@ -7,6 +7,18 @@ import { CAFE_REELS, type ReelItem } from "@/content/reels";
 import { SITE } from "@/content/site";
 import { useMotion } from "@/components/motion/MotionProvider";
 import { trackEvent } from "@/lib/analytics";
+import {
+  Stories,
+  StoriesContent,
+  Story,
+  StoryAuthor,
+  StoryAuthorImage,
+  StoryAuthorName,
+  StoryImage,
+  StoryOverlay,
+  StoryTitle,
+  StoryVideo,
+} from "@/components/ui/stories-carousel";
 
 const STORY_DURATION_MS = 6500;
 
@@ -424,7 +436,7 @@ export function InstagramReelsShowcase() {
               type="button"
               onClick={() => jumpToMobileReel(idx)}
               aria-label={`Focus ${reel.title}`}
-              className="flex min-h-[28px] cursor-pointer items-center py-2"
+              className="flex min-h-[44px] cursor-pointer items-center py-2"
             >
               <span
                 className={`block h-[2px] transition-all duration-300 ${
@@ -433,6 +445,60 @@ export function InstagramReelsShowcase() {
               />
             </button>
           ))}
+        </div>
+
+        {/* Quick Stories Carousel (`21st.dev` @haydenbleasel component) supporting #t= timestamp video URLs */}
+        <div className="mt-12 border-t border-[#F3EDE2]/12 pt-8">
+          <div className="mb-4 flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-[#7E97A6]">
+            <span>Quick Stories · Hover or tap to play</span>
+            <span className="text-[#E8A54B]">{SITE.instagramHandle}</span>
+          </div>
+
+          <Stories>
+            <StoriesContent>
+              {CAFE_REELS.map((reel, idx) => (
+                <Story
+                  key={`story-carousel-${reel.id}`}
+                  onClick={() => openStory(idx)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      openStory(idx);
+                    }
+                  }}
+                  className="aspect-[3/4] w-[196px] backdrop-blur-sm sm:w-[208px]"
+                >
+                  {reel.videoSrc ? (
+                    <StoryVideo src={reel.videoSrc} poster={reel.poster} />
+                  ) : (
+                    <StoryImage src={reel.poster} alt={reel.posterAlt} loading="lazy" />
+                  )}
+                  <StoryOverlay side="top" className="h-16" />
+                  <StoryTitle>
+                    <span className="text-[10px] uppercase tracking-[0.2em] text-[#E8A54B]">
+                      {reel.index} · {reel.tag}
+                    </span>
+                  </StoryTitle>
+                  <StoryOverlay side="bottom" />
+                  <StoryAuthor>
+                    <StoryAuthorImage
+                      src="/images/signature-cafe-logo-cream.png"
+                      name={SITE.name}
+                      fallback="SC"
+                    />
+                    <div className="min-w-0">
+                      <StoryAuthorName className="block text-[#F3EDE2]">
+                        {reel.title}
+                      </StoryAuthorName>
+                      <span className="block truncate text-[10px] text-[#F3EDE2]/65">
+                        {reel.duration} · {SITE.instagramHandle}
+                      </span>
+                    </div>
+                  </StoryAuthor>
+                </Story>
+              ))}
+            </StoriesContent>
+          </Stories>
         </div>
 
         {/* Honest transparent source note */}
@@ -507,7 +573,7 @@ export function InstagramReelsShowcase() {
                 type="button"
                 onClick={() => setStoryPaused((p) => !p)}
                 aria-label={storyPaused ? "Resume story" : "Pause story"}
-                className="flex h-9 w-9 cursor-pointer items-center justify-center text-[#F3EDE2]/85 hover:text-[#E8A54B]"
+                className="flex h-11 w-11 cursor-pointer items-center justify-center text-[#F3EDE2]/85 hover:text-[#E8A54B]"
               >
                 {storyPaused ? <Play className="h-4 w-4 fill-current" /> : <Pause className="h-4 w-4" />}
               </button>
